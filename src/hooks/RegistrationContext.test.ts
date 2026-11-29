@@ -35,12 +35,13 @@ describe("Excel member list: area", () => {
 })
 
 describe("Excel member list: legal form (platform#287)", () => {
-  it("presets Keine for GEA and P2P", () => {
+  it("presets Keine for GEA, P2P and EVA", () => {
     expect(legalForArea("GEA")).toBe("keine")
+    expect(legalForArea("EVA")).toBe("keine")
     expect(legalForArea("P2P")).toBe("keine")
   })
   it("keeps Verein for the other types and an unknown type", () => {
-    for (const area of ["LOCAL", "REGIONAL", "BEG", "EVA", ""] as const) {
+    for (const area of ["LOCAL", "REGIONAL", "BEG", ""] as const) {
       expect(legalForArea(area)).toBe("verein")
     }
   })
