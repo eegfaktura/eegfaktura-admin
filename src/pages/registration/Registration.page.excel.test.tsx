@@ -50,13 +50,16 @@ const options = (label: string) => {
 const shown = (label: string) => select(label).textContent
 
 describe("registration: legal form from the type (platform#287)", () => {
-  it("presets Keine for a GEA or P2P row of the list and Verein for the others", async () => {
-    await upload(["GEA", "BEG", "p2p"])
+  it("presets Keine for a GEA, P2P or EVA row of the list and Verein for the others", async () => {
+    await upload(["GEA", "BEG", "p2p", "EVA"])
     await waitFor(() => expect(shown("Rechtsform")).toBe("Keine"))
     fireEvent.click(screen.getByRole("button", {name: "Nächste EEG der Liste"}))
     await waitFor(() => expect(shown("Rechtsform")).toBe("Verein"))
     fireEvent.click(screen.getByRole("button", {name: "Nächste EEG der Liste"}))
     await waitFor(() => expect(shown("Rechtsform")).toBe("Keine"))
+    fireEvent.click(screen.getByRole("button", {name: "Nächste EEG der Liste"}))
+    await waitFor(() => expect(screen.getByText("RC-Nummer: RC4")).toBeInTheDocument())
+    expect(shown("Rechtsform")).toBe("Keine")
   })
 
   it("follows a type chosen in the form, until the legal form is chosen by hand", async () => {

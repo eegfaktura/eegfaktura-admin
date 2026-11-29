@@ -112,10 +112,10 @@ export const normalizeAllocation = (s?: string): EegRegister["grid"]["allocation
 export const normalizeArea = (s?: string): EegRegister["grid"]["area"] =>
   !s?.trim() ? 'LOCAL' : areaFromText(s) ?? ''
 
-// GEA and P2P need no legal entity, a contract between the participants is enough (platform#287); all other types
+// GEA, P2P and EVA need no legal entity, a contract between the participants is enough (platform#287); all other types
 // keep Verein as before
 export const legalForArea = (area: EegRegister["grid"]["area"]): EegRegister["businessInfo"]["legal"] =>
-  area === "GEA" || area === "P2P" ? "keine" : "verein"
+  area === "GEA" || area === "P2P" || area === "EVA" ? "keine" : "verein"
 
 interface RegistrationState {
   eeg: EegRegister;
