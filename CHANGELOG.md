@@ -13,6 +13,12 @@ this changelog highlights the changes relevant for overview and operations.
   Gesellschaft, for communities without a legal entity (GEA, P2P). Needs eegfaktura-admin-backend and
   eegfaktura-backend with `keine`; before that, registering with „Keine“ fails.
 
+### Changed
+- **Registration: legal form from the type** (platform#287): type GEA or P2P presets „Keine“ instead of „Verein“, all
+  other types „Verein“ – for a row of the member list and when the type is chosen or corrected in the form, until the
+  legal form is chosen by hand. Release after eegfaktura-backend and eegfaktura-admin-backend with `keine`: before,
+  every GEA/P2P row of an import fails to register.
+
 ## [1.5.0] – 2026-11-24
 
 ### Added

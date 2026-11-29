@@ -112,6 +112,11 @@ export const normalizeAllocation = (s?: string): EegRegister["grid"]["allocation
 export const normalizeArea = (s?: string): EegRegister["grid"]["area"] =>
   !s?.trim() ? 'LOCAL' : areaFromText(s) ?? ''
 
+// GEA and P2P need no legal entity, a contract between the participants is enough (platform#287); all other types
+// keep Verein as before
+export const legalForArea = (area: EegRegister["grid"]["area"]): EegRegister["businessInfo"]["legal"] =>
+  area === "GEA" || area === "P2P" ? "keine" : "verein"
+
 interface RegistrationState {
   eeg: EegRegister;
   excelFile: string | null;
@@ -172,6 +177,7 @@ const RegistrationProvider: FC<{children: ReactNode}> = ({children}) => {
   }
 
   const onLoad_setEegData = (data: Record<string, any>) => {
+    const area = normalizeArea(text(cell(data, fieldTransformer.area)))
     const formValues: EegRegister = {
       tenant: text(cell(data, fieldTransformer.tenant)),
       rcNumber: text(cell(data, fieldTransformer.tenant)),
@@ -189,13 +195,13 @@ const RegistrationProvider: FC<{children: ReactNode}> = ({children}) => {
         confirmPassword: ""
       },
       businessInfo: {
-        legal: "verein",
+        legal: legalForArea(area),
         settlementInterval: normalizeSettlement(text(cell(data, fieldTransformer.settlementInterval)))
       },
       grid: {
         id: text(cell(data, fieldTransformer.operator_id)),
         name: getGridOperatorName(text(cell(data, fieldTransformer.operator_id))),
-        area: normalizeArea(text(cell(data, fieldTransformer.area))),
+        area,
         allocation: normalizeAllocation(text(cell(data, fieldTransformer.allocation)))
       },
       pontonInfo: {
