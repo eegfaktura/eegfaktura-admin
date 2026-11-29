@@ -47,6 +47,33 @@ const options = (label: string) => {
   return within(screen.getByRole("listbox")).getAllByRole("option").map(o => o.textContent)
 }
 
+const shown = (label: string) => select(label).textContent
+
+describe("registration: legal form from the type (platform#287)", () => {
+  it("presets Keine for a GEA or P2P row of the list and Verein for the others", async () => {
+    await upload(["GEA", "BEG", "p2p"])
+    await waitFor(() => expect(shown("Rechtsform")).toBe("Keine"))
+    fireEvent.click(screen.getByRole("button", {name: "Nächste EEG der Liste"}))
+    await waitFor(() => expect(shown("Rechtsform")).toBe("Verein"))
+    fireEvent.click(screen.getByRole("button", {name: "Nächste EEG der Liste"}))
+    await waitFor(() => expect(shown("Rechtsform")).toBe("Keine"))
+  })
+
+  it("follows a type chosen in the form, until the legal form is chosen by hand", async () => {
+    mount()
+    expect(shown("Rechtsform")).toBe("Verein")
+    fireEvent.mouseDown(select("Region"))
+    fireEvent.click(within(screen.getByRole("listbox")).getByText("P2P"))
+    await waitFor(() => expect(shown("Rechtsform")).toBe("Keine"))
+    fireEvent.mouseDown(select("Rechtsform"))
+    fireEvent.click(within(screen.getByRole("listbox")).getByText("Genossenschaft"))
+    fireEvent.mouseDown(select("Region"))
+    fireEvent.click(within(screen.getByRole("listbox")).getByText("GEA"))
+    await waitFor(() => expect(shown("Region")).toBe("GEA"))
+    expect(shown("Rechtsform")).toBe("Genossenschaft")
+  })
+})
+
 describe("registration: type and allocation", () => {
   const service = Api.eegService
   afterEach(() => {

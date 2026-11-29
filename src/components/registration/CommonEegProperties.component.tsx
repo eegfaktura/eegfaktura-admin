@@ -9,18 +9,26 @@ import {
 
 import "../component.scss"
 import ExcelUploader from "../common/ExcelUploader";
-import {RegistrationContext} from "../../hooks/RegistrationContext";
+import {legalForArea, RegistrationContext} from "../../hooks/RegistrationContext";
 
 const CommonEegPropertiesComponent: FC = () => {
 
   const {onLoad} = useContext(RegistrationContext)
 
-  const {control, setValue} = useFormContext()
+  const {control, setValue, getFieldState} = useFormContext()
 
   const rcNr = useWatch({control: control, name: "rcNumber"})
   useEffect(() => {
     setValue("tenant", rcNr)
   }, [rcNr, setValue]);
+
+  // the legal form follows the type (platform#287: GEA and P2P need no legal entity), until it is chosen by hand
+  const area = useWatch({control: control, name: "grid.area"})
+  useEffect(() => {
+    if (!getFieldState("businessInfo.legal").isDirty) {
+      setValue("businessInfo.legal", legalForArea(area))
+    }
+  }, [area, setValue, getFieldState]);
 
   return (
     <Box className={"flex-col-mgap"} style={{padding: "16px"}} bgcolor={"background.paper"}>

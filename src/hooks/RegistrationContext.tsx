@@ -177,6 +177,7 @@ const RegistrationProvider: FC<{children: ReactNode}> = ({children}) => {
   }
 
   const onLoad_setEegData = (data: Record<string, any>) => {
+    const area = normalizeArea(text(cell(data, fieldTransformer.area)))
     const formValues: EegRegister = {
       tenant: text(cell(data, fieldTransformer.tenant)),
       rcNumber: text(cell(data, fieldTransformer.tenant)),
@@ -194,13 +195,13 @@ const RegistrationProvider: FC<{children: ReactNode}> = ({children}) => {
         confirmPassword: ""
       },
       businessInfo: {
-        legal: legalForArea(normalizeArea(text(cell(data, fieldTransformer.area)))),
+        legal: legalForArea(area),
         settlementInterval: normalizeSettlement(text(cell(data, fieldTransformer.settlementInterval)))
       },
       grid: {
         id: text(cell(data, fieldTransformer.operator_id)),
         name: getGridOperatorName(text(cell(data, fieldTransformer.operator_id))),
-        area: normalizeArea(text(cell(data, fieldTransformer.area))),
+        area,
         allocation: normalizeAllocation(text(cell(data, fieldTransformer.allocation)))
       },
       pontonInfo: {
