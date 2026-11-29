@@ -8,6 +8,8 @@ this changelog highlights the changes relevant for overview and operations.
 
 ## [Unreleased]
 
+## [1.6.0] – 2026-11-29
+
 ### Added
 - **Legal form „Keine“** (platform#287): the registration offers „Keine“ (`keine`) besides Verein, Genossenschaft and
   Gesellschaft, for communities without a legal entity (GEA, P2P, EVA). Needs eegfaktura-admin-backend and
