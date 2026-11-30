@@ -10,11 +10,7 @@ const CommunityStep: FC<{
   value: BulkCommunity | null,
   disabled: boolean,
   onChange: (c: BulkCommunity | null) => void,
-  // a page may preselect one community of the list once it is there (Bankdaten übernehmen: the platform community)
-  preselect?: (list: BulkCommunity[]) => BulkCommunity | undefined,
-  // the text of a failed load in the words of the page (default: the bulk change's)
-  describe?: (e: unknown) => string,
-}> = ({service, value, disabled, onChange, preselect, describe = e => describeError(e, "communities").text}) => {
+}> = ({service, value, disabled, onChange}) => {
   const [list, setList] = useState<BulkCommunity[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -27,20 +23,11 @@ const CommunityStep: FC<{
     setList(null);
     service.communities()
       .then(l => current && setList([...l].sort((a, b) => a.name.localeCompare(b.name, "de"))))
-      .catch(e => current && setError(describe(e)));
+      .catch(e => current && setError(describeError(e, "communities").text));
     return () => {
       current = false;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- describe only words the error; a new one must not reload
   }, [service, attempt]);
-
-  const [preselected, setPreselected] = useState(false);
-  useEffect(() => {
-    if (!list || preselected || !preselect) return;
-    setPreselected(true);
-    const c = preselect(list);
-    if (c && value === null) onChange(c);
-  }, [list, preselected, preselect, value, onChange]);
 
   const load = () => setAttempt(a => a + 1);
 

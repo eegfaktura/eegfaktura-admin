@@ -1,24 +1,23 @@
-import React, {FC, useCallback, useState} from "react";
+import React, {FC, useState} from "react";
 import {
   Alert, Box, Button, Checkbox, Divider, FormControlLabel, LinearProgress, Stack, Table, TableBody, TableCell, TableHead,
   TableRow, Typography,
 } from "@mui/material";
 import {Api} from "../../../services/eeg.service";
-import {bankApplyItems, BankApplyResult, BankPlan, BankRow, BulkChangeService, BulkCommunity} from "../../../services/bulkchange.service";
-import CommunityStep from "../bulkchange/CommunityStep";
+import {bankApplyItems, BankApplyResult, BankPlan, BankRow, BulkChangeService} from "../../../services/bulkchange.service";
 import {ErrorView} from "../bulkchange/texts";
 import {downloadCsv} from "../bulkchange/csv";
 import {todayIso} from "../bulkchange/rule";
 import {num} from "../bulkchange/PreviewTable";
 import {
-  communityText, describeBankError, DIRECT_DEBIT_TEXT, followUpCsv, followUpFileName, ibanText, members, PLATFORM_RC,
-  platformOf, resultText,
+  communityText, describeBankError, DIRECT_DEBIT_TEXT, followUpCsv, followUpFileName, ibanText, members, PLATFORM,
+  resultText,
 } from "./bankdata";
 
 // "Bankdaten übernehmen" (konzept-bankdaten-plattform-gemeinschaft.md): IBAN, owner and bank name from the settings
 // of every community to its member in the platform community (VFEEG, RC000000). Preview first; only the rows
-// "wird übernommen" are applied, after "Vorschau geprüft", and only into the platform community. No undo, as in the
-// bulk change; a change of community drops the preview.
+// "wird übernommen" are applied, after "Vorschau geprüft". There is no choice of community: the backend accepts only
+// RC000000. No undo, as in the bulk change.
 
 const COLORS: Record<string, string> = {
   CHANGED: "success.main", UNCHANGED_TARGET: "text.secondary", NO_ACCOUNT: "warning.main", NOT_MATCHABLE: "error.main",
@@ -40,37 +39,26 @@ const PlanRow: FC<{ row: BankRow }> = ({row}) => (
 );
 
 const BankDataPage: FC<{ service?: BulkChangeService }> = ({service = Api.bulkChangeService}) => {
-  const [community, setCommunity] = useState<BulkCommunity | null>(null);
-  // the platform community of the list (undefined: list not loaded yet, null: not in the list)
-  const [platform, setPlatform] = useState<BulkCommunity | null | undefined>(undefined);
-  const [preview, setPreview] = useState<{ community: BulkCommunity, data: BankPlan } | null>(null);
+  const [preview, setPreview] = useState<BankPlan | null>(null);
   const [checked, setChecked] = useState(false);
   const [busy, setBusy] = useState<"preview" | "apply" | null>(null);
   const [error, setError] = useState<{ view: ErrorView, op: "preview" | "apply" } | null>(null);
   const [result, setResult] = useState<BankApplyResult | null>(null);
   const [showSame, setShowSame] = useState(false);
 
-  const pickPlatform = useCallback((list: BulkCommunity[]) => {
-    const p = platformOf(list);
-    setPlatform(p ?? null);
-    return p;
-  }, []);
-  const isPlatform = (c: BulkCommunity | null) => !!c && !!platform && c.tenant === platform.tenant;
-
-  // a new preview, another community or an apply start from a folded list without confirmation
+  // a new preview or an apply start from a folded list without confirmation
   const resetView = () => {
     setChecked(false);
     setShowSame(false);
   };
 
   const runPreview = async () => {
-    if (!community) return;
     setBusy("preview");
     setError(null);
     setResult(null);
     resetView();
     try {
-      setPreview({community, data: await service.bankDataPreview(community.tenant)});
+      setPreview(await service.bankDataPreview(PLATFORM.tenant));
     } catch (e) {
       setPreview(null);
       setError({view: describeBankError(e, "preview"), op: "preview"});
@@ -80,11 +68,11 @@ const BankDataPage: FC<{ service?: BulkChangeService }> = ({service = Api.bulkCh
   };
 
   const runApply = async () => {
-    if (!preview || !isPlatform(preview.community)) return;
+    if (!preview) return;
     setBusy("apply");
     setError(null);
     try {
-      setResult(await service.bankDataApply(preview.community.tenant, bankApplyItems(preview.data)));
+      setResult(await service.bankDataApply(PLATFORM.tenant, bankApplyItems(preview)));
       setPreview(null);
       resetView();
     } catch (e) {
@@ -100,11 +88,9 @@ const BankDataPage: FC<{ service?: BulkChangeService }> = ({service = Api.bulkCh
     }
   };
 
-  const counts = preview?.data.counts;
-  const rows = preview?.data.rows.filter(r => showSame || r.class !== "UNCHANGED_TARGET") ?? [];
-  const followUps = preview?.data.rows.filter(r => r.class === "NO_ACCOUNT" || r.class === "NOT_MATCHABLE").length ?? 0;
-  const applyAllowed = preview !== null && isPlatform(preview.community);
-  const notPlatform = community !== null && platform !== undefined && !isPlatform(community);
+  const counts = preview?.counts;
+  const rows = preview?.rows.filter(r => showSame || r.class !== "UNCHANGED_TARGET") ?? [];
+  const followUps = preview?.rows.filter(r => r.class === "NO_ACCOUNT" || r.class === "NOT_MATCHABLE").length ?? 0;
   const reload = error?.view.reloadPreview && (
     <Button color="inherit" size="small" onClick={runPreview} disabled={busy !== null}>Vorschau neu berechnen</Button>
   );
@@ -119,25 +105,8 @@ const BankDataPage: FC<{ service?: BulkChangeService }> = ({service = Api.bulkCh
 
       <Stack spacing={3} sx={{mt: 2}}>
         <section>
-          <Typography variant="h6" component="h2" gutterBottom>Plattform-Gemeinschaft</Typography>
-          <CommunityStep service={service} value={community} disabled={busy !== null} preselect={pickPlatform}
-                         describe={e => describeBankError(e, "communities").text}
-                         onChange={c => {
-                           setCommunity(c);
-                           setPreview(null);
-                           setError(null);
-                           setResult(null);
-                           resetView();
-                         }}/>
-          {notPlatform && (
-            <Alert severity="warning" sx={{mt: 2}}>
-              {platform
-                ? `Das ist nicht die Plattform-Gemeinschaft (${communityText(platform)}).`
-                : `Die Plattform-Gemeinschaft ${PLATFORM_RC} ist nicht in der Liste.`}
-              {" "}Die Vorschau geht, übernommen wird nur in die Plattform-Gemeinschaft.
-            </Alert>
-          )}
-          <Button variant="contained" sx={{mt: 2}} onClick={runPreview} disabled={!community || busy !== null}>
+          <Typography>Plattform-Gemeinschaft: {PLATFORM.name} ({PLATFORM.tenant})</Typography>
+          <Button variant="contained" sx={{mt: 2}} onClick={runPreview} disabled={busy !== null}>
             Vorschau
           </Button>
           {busy === "preview" && <LinearProgress aria-label="Vorschau wird berechnet" sx={{mt: 1}}/>}
@@ -157,7 +126,7 @@ const BankDataPage: FC<{ service?: BulkChangeService }> = ({service = Api.bulkCh
         {preview && counts && (
           <section>
             <Divider sx={{mb: 2}}/>
-            <Typography variant="h6" component="h2" gutterBottom>Vorschau: {members(preview.data.rows.length)}</Typography>
+            <Typography variant="h6" component="h2" gutterBottom>Vorschau: {members(preview.rows.length)}</Typography>
             <Stack direction="row" spacing={3} flexWrap="wrap" sx={{mb: 1}}>
               <Typography color={COLORS.CHANGED}>● {num(counts.changed)} {counts.changed === 1 ? "wird" : "werden"} geändert</Typography>
               <Typography color={COLORS.UNCHANGED_TARGET}>● {num(counts.unchanged)} schon gleich</Typography>
@@ -191,15 +160,15 @@ const BankDataPage: FC<{ service?: BulkChangeService }> = ({service = Api.bulkCh
             </Alert>
             <Stack direction={{xs: "column", md: "row"}} spacing={2} alignItems={{md: "center"}} sx={{mt: 2}}>
               <Button variant="outlined" disabled={followUps === 0}
-                      onClick={() => downloadCsv(followUpFileName(preview.community.tenant, todayIso()), followUpCsv(preview.data.rows))}>
+                      onClick={() => downloadCsv(followUpFileName(PLATFORM.tenant, todayIso()), followUpCsv(preview.rows))}>
                 Liste (CSV)
               </Button>
               <Box sx={{flexGrow: 1}}/>
-              <FormControlLabel label={`Vorschau für ${preview.community.name} (${preview.community.tenant}) geprüft`}
-                                control={<Checkbox checked={checked} disabled={busy !== null || !applyAllowed}
+              <FormControlLabel label={`Vorschau für ${PLATFORM.name} (${PLATFORM.tenant}) geprüft`}
+                                control={<Checkbox checked={checked} disabled={busy !== null}
                                                    onChange={e => setChecked(e.target.checked)}/>}/>
               <Button variant="contained" color="success" onClick={runApply}
-                      disabled={!applyAllowed || !checked || counts.changed === 0 || busy !== null}>
+                      disabled={!checked || counts.changed === 0 || busy !== null}>
                 {num(counts.changed)} übernehmen
               </Button>
             </Stack>

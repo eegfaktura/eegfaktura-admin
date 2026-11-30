@@ -5,14 +5,8 @@ import type {BulkOperation, ErrorView} from "../bulkchange/texts";
 
 // Texts and the CSV of "Bankdaten übernehmen" (konzept-bankdaten-plattform-gemeinschaft.md).
 
-// The platform community the page is for: VFEEG, RC000000.
-export const PLATFORM_RC = "RC000000";
-
-// The platform community of the list: by tenant first, by RC number second.
-export const platformOf = (list: BulkCommunity[]): BulkCommunity | undefined => {
-  const key = (s: string) => s.trim().toUpperCase();
-  return list.find(c => key(c.tenant) === PLATFORM_RC) ?? list.find(c => key(c.rcNumber) === PLATFORM_RC);
-};
+// The only community the page works on: the platform community VFEEG (backend accepts only this tenant).
+export const PLATFORM = {tenant: "RC000000", name: "VFEEG"};
 
 // "1 Mitglied", "2 Mitglieder"
 export const members = (n: number) => n === 1 ? "1 Mitglied" : `${num(n)} Mitglieder`;

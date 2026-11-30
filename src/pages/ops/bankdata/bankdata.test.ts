@@ -1,6 +1,6 @@
 import {BankPlan, BankRow, BulkChangeError} from "../../../services/bulkchange.service";
 import previewResponse from "../../../services/__fixtures__/bulkchange/bankdata.preview.response.json";
-import {describeBankError, followUpCsv, followUpFileName, ibanText, members, platformOf, resultText} from "./bankdata";
+import {describeBankError, followUpCsv, followUpFileName, ibanText, members, resultText} from "./bankdata";
 
 const rows = (previewResponse as BankPlan).rows;
 const row = (nr: string) => rows.find(r => r.participantNumber === nr) as BankRow;
@@ -26,15 +26,6 @@ describe("bank data texts", () => {
     expect(members(1)).toBe("1 Mitglied");
     expect(members(0)).toBe("0 Mitglieder");
     expect(members(2)).toBe("2 Mitglieder");
-  });
-
-  it("finds the platform community by tenant first, RC number second", () => {
-    const byRc = {tenant: "VFEEG", name: "VFEEG", rcNumber: "rc000000 "};
-    const byTenant = {tenant: "RC000000", name: "Verein", rcNumber: "x"};
-    const other = {tenant: "TE000441", name: "EEG", rcNumber: "RC100441"};
-    expect(platformOf([other, byRc])).toBe(byRc);
-    expect(platformOf([byRc, byTenant, other])).toBe(byTenant);
-    expect(platformOf([other])).toBeUndefined();
   });
 
   it("error texts name neither the bulk change nor rules, tariffs or creditor ids", () => {

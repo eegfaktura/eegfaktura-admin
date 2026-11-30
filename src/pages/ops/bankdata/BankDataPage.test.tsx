@@ -12,14 +12,10 @@ vi.mock("../bulkchange/csv", async (importOriginal) => ({
   downloadCsv: (name: string, content: string) => downloads.push({name, content}),
 }));
 
-// The flow of the page against the fixtures: platform community preselected, preview, CSV, confirmation, apply,
-// errors.
-
-const platform = {tenant: "RC000000", name: "VFEEG", rcNumber: "RC000000"};
-const other = {tenant: "TE000441", name: "EEG Massenänderung", rcNumber: "RC100441"};
+// The flow of the page against the fixtures: fixed platform community, preview, CSV, confirmation, apply, errors.
 
 const makeService = () => ({
-  communities: vi.fn().mockResolvedValue([other, platform]),
+  communities: vi.fn(),
   bankDataPreview: vi.fn().mockResolvedValue(previewResponse as BankPlan),
   bankDataApply: vi.fn().mockResolvedValue(applyResponse),
 });
@@ -46,13 +42,15 @@ describe("BankDataPage", {timeout: 15000}, () => {
     downloads.length = 0;
   });
 
-  it("preselects the platform community RC000000", async () => {
-    render(<BankDataPage service={makeService() as unknown as BulkChangeService}/>);
-    await waitFor(() => expect(screen.getByLabelText(/Gemeinschaft \(Name/)).toHaveValue("VFEEG · Tenant RC000000 · RC000000"));
-    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  it("works on the platform community RC000000 only, without a choice and without loading the list", async () => {
+    const service = makeService();
+    render(<BankDataPage service={service as unknown as BulkChangeService}/>);
+    expect(screen.getByText("Plattform-Gemeinschaft: VFEEG (RC000000)")).toBeInTheDocument();
+    expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
+    expect(service.communities).not.toHaveBeenCalled();
   });
 
-  it("previews the chosen community and shows counts and rows; 'schon gleich' folded", async () => {
+  it("previews the platform community and shows counts and rows; 'schon gleich' folded", async () => {
     const service = makeService();
     await toPreview(service);
     expect(service.bankDataPreview).toHaveBeenCalledWith("RC000000");
@@ -97,21 +95,6 @@ describe("BankDataPage", {timeout: 15000}, () => {
     await screen.findByRole("table", {name: "Vorschau"});
     expect(service.bankDataPreview).toHaveBeenCalledTimes(2);
     expect(checkbox()).not.toBeChecked();
-  });
-
-  it("another community: warning, preview yes, apply no", async () => {
-    const service = makeService();
-    render(<BankDataPage service={service as unknown as BulkChangeService}/>);
-    await waitFor(() => expect(previewButton()).toBeEnabled());
-    const input = screen.getByLabelText(/Gemeinschaft \(Name/);
-    fireEvent.change(input, {target: {value: "Massen"}});
-    fireEvent.click(await screen.findByRole("option", {name: /TE000441/}));
-    expect(screen.getByText(/nicht die Plattform-Gemeinschaft/)).toBeInTheDocument();
-    fireEvent.click(previewButton());
-    await screen.findByRole("table", {name: "Vorschau"});
-    expect(service.bankDataPreview).toHaveBeenCalledWith("TE000441");
-    expect(checkbox()).toBeDisabled();
-    expect(applyButton()).toBeDisabled();
   });
 
   it("nothing to take over: the button is disabled", async () => {

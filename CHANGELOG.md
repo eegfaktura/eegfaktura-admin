@@ -9,14 +9,13 @@ this changelog highlights the changes relevant for overview and operations.
 ## [Unreleased]
 
 ### Added
-- **Page „Bankdaten übernehmen“** (konzept-bankdaten-plattform-gemeinschaft.md), next to „Massenänderung“: the
-  platform community (VFEEG · RC000000) is preselected; „Vorschau“ shows the counts and one row per member with the
-  meter name, the IBAN bisher → neu (shortened) and the result („wird übernommen“, „schon gleich“ folded, „bleibt –
+- **Page „Bankdaten übernehmen“** (konzept-bankdaten-plattform-gemeinschaft.md), next to „Massenänderung“, for the
+  platform community VFEEG (RC000000) only, without a choice: „Vorschau“ shows the counts and one row per member with
+  the meter name, the IBAN bisher → neu (shortened) and the result („wird übernommen“, „schon gleich“ folded, „bleibt –
   Gemeinschaft hat kein Konto“, „nicht zuordenbar“ with the reason), and warns where a member pays by direct debit
   and its IBAN changes; a community whose IBAN fails the check shows „hat kein gültiges Konto“. „Liste (CSV)“
   downloads the rows „kein Konto“ and „nicht zuordenbar“ without IBANs; „N übernehmen“ applies the rows „wird
-  übernommen“ after „Vorschau … geprüft“, only for the platform community (another community: a warning, preview
-  only), and reports rows changed since the preview. Needs eegfaktura-backend
+  übernommen“ after „Vorschau … geprüft“ and reports rows changed since the preview. Needs eegfaktura-backend
   with `/bulkchange/bankdata/*` (contract fixtures `src/services/__fixtures__/bulkchange/bankdata.*.json`); roll out
   the backend first.
 
