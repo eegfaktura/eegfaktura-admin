@@ -10,7 +10,9 @@ const CommunityStep: FC<{
   value: BulkCommunity | null,
   disabled: boolean,
   onChange: (c: BulkCommunity | null) => void,
-}> = ({service, value, disabled, onChange}) => {
+  // a page may preselect one community once the list is there (Bankdaten übernehmen: the platform community)
+  preselect?: (c: BulkCommunity) => boolean,
+}> = ({service, value, disabled, onChange, preselect}) => {
   const [list, setList] = useState<BulkCommunity[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -28,6 +30,14 @@ const CommunityStep: FC<{
       current = false;
     };
   }, [service, attempt]);
+
+  const [preselected, setPreselected] = useState(false);
+  useEffect(() => {
+    if (!list || preselected || !preselect) return;
+    setPreselected(true);
+    const c = list.find(preselect);
+    if (c && value === null) onChange(c);
+  }, [list, preselected, preselect, value, onChange]);
 
   const load = () => setAttempt(a => a + 1);
 

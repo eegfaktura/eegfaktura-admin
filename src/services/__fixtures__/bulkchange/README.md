@@ -18,3 +18,10 @@ A change in backend is a contract change: copy the files again, update the commi
 | `preview.file.request.json`, `preview.file.response.json` | `POST /api/bulkchange/preview`, action `FROM_FILE` |
 | `apply.file.request.json`, `apply.file.response.json` | `POST /api/bulkchange/apply`, action `FROM_FILE` |
 | `error.response.json` | error body of all routes (here 409, code 6104) |
+| `bankdata.preview.response.json` | `POST /api/bulkchange/bankdata/preview` (header `tenant`, no body) |
+| `bankdata.apply.request.json`, `bankdata.apply.response.json` | `POST /api/bulkchange/bankdata/apply` (header `tenant`) |
+
+The `bankdata.*` files („Bankdaten übernehmen“) come from eegfaktura-backend, branch
+`feat/bankdaten-plattform-gemeinschaft`, **source commit `7ff6181ae592fb3bc8b5b17cc75a5c928893f38f`**; backend's
+`api/bankDataController_test.go` checks them against its handlers, `src/services/bankdata.contract.test.ts` the admin
+side.
