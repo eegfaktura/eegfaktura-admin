@@ -121,8 +121,66 @@ export const applyItems = (preview: BulkPreview): BulkApplyItem[] =>
     expectedNew: r.newValue,
   }));
 
+// "Bankdaten übernehmen" (konzept-bankdaten-plattform-gemeinschaft.md): the bank data of every community into its
+// member of the platform community, under /api/bulkchange/bankdata/… (fixtures __fixtures__/bulkchange/bankdata.*).
+export type BankClass = "CHANGED" | "UNCHANGED_TARGET" | "NO_ACCOUNT" | "NOT_MATCHABLE";
+
+export interface BankRow {
+  participantId: string;
+  participantNumber: string;
+  name: string;
+  meterName: string;
+  community: BulkCommunity | null;
+  // the IBANs shortened to the first and last four characters ("" = none)
+  oldText: string;
+  newText: string;
+  // fingerprints of the old and the new bank data, sent back unchanged to apply
+  oldValue: string;
+  newValue: string;
+  fields: ("IBAN" | "OWNER" | "BANK_NAME")[];
+  class: BankClass;
+  reason?: string;
+  hints: string[];
+}
+
+export interface BankPlan {
+  counts: { changed: number, unchanged: number, noAccount: number, notMatchable: number };
+  rows: BankRow[];
+}
+
+export interface BankApplyItem {
+  participantId: string;
+  expectedOld: string;
+  expectedNew: string;
+}
+
+export interface BankApplyResult {
+  changed: number;
+  skipped: BulkSkip[];
+  rows: BankRow[];
+}
+
+// The rows "wird übernommen" of the preview, sent back to apply with the fingerprints the preview showed.
+export const bankApplyItems = (plan: BankPlan): BankApplyItem[] =>
+  plan.rows.filter(r => r.class === "CHANGED").map(r => ({
+    participantId: r.participantId, expectedOld: r.oldValue, expectedNew: r.newValue,
+  }));
+
+const normBankRows = (rows: BankRow[] | null | undefined): BankRow[] =>
+  (rows ?? []).map(r => ({...r, fields: r.fields ?? [], hints: r.hints ?? []}));
+
 export class BulkChangeService {
   public constructor(private authService: AuthService) {
+  }
+
+  async bankDataPreview(tenant: string): Promise<BankPlan> {
+    const p = await this.call<BankPlan>("POST", "/bulkchange/bankdata/preview", tenant);
+    return {...p, rows: normBankRows(p.rows)};
+  }
+
+  async bankDataApply(tenant: string, items: BankApplyItem[]): Promise<BankApplyResult> {
+    const r = await this.call<BankApplyResult>("POST", "/bulkchange/bankdata/apply", tenant, {items});
+    return {...r, skipped: r.skipped ?? [], rows: normBankRows(r.rows)};
   }
 
   async communities(): Promise<BulkCommunity[]> {
