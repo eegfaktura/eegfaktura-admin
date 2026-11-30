@@ -9,7 +9,7 @@ this changelog highlights the changes relevant for overview and operations.
 ## [Unreleased]
 
 ### Added
-- **Page „Bankdaten übernehmen“** (konzept-bankdaten-plattform-gemeinschaft.md), next to „Massenänderung“, for the
+- **Page „Abgleich von RC000000“** (bank data of the communities; konzept-bankdaten-plattform-gemeinschaft.md), next to „Massenänderung“, for the
   platform community VFEEG (RC000000) only, without a choice: „Vorschau“ shows the counts and one row per member with
   the meter name, the IBAN bisher → neu (shortened) and the result („wird übernommen“, „schon gleich“ folded, „bleibt –
   Gemeinschaft hat kein Konto“, „nicht zuordenbar“ with the reason), and warns where a member pays by direct debit

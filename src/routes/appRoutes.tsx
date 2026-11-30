@@ -78,7 +78,7 @@ const appRoutes: RouteType[] = [
     state: "bankData",
     path: "/bankdata",
     sidebarProps: {
-      displayText: "Bankdaten übernehmen",
+      displayText: "Abgleich von RC000000",
       icon: <AccountBalanceTwoTone/>
     },
   }

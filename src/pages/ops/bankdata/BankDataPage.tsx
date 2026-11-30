@@ -97,7 +97,7 @@ const BankDataPage: FC<{ service?: BulkChangeService }> = ({service = Api.bulkCh
 
   return (
     <Box sx={{p: 3, maxWidth: 1400}}>
-      <Typography variant="h5" component="h1">Bankdaten der Gemeinschaften übernehmen</Typography>
+      <Typography variant="h5" component="h1">Abgleich von RC000000</Typography>
       <Typography variant="body2" color="text.secondary" gutterBottom>
         Kontonummer, Kontoinhaber und Bank aus den Einstellungen jeder Gemeinschaft → zu ihrem Mitglied in der
         Plattform-Gemeinschaft
