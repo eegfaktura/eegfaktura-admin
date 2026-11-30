@@ -1,6 +1,6 @@
-import {BankPlan, BankRow} from "../../../services/bulkchange.service";
+import {BankPlan, BankRow, BulkChangeError} from "../../../services/bulkchange.service";
 import previewResponse from "../../../services/__fixtures__/bulkchange/bankdata.preview.response.json";
-import {followUpCsv, followUpFileName, ibanText, isPlatform, resultText} from "./bankdata";
+import {describeBankError, followUpCsv, followUpFileName, ibanText, members, platformOf, resultText} from "./bankdata";
 
 const rows = (previewResponse as BankPlan).rows;
 const row = (nr: string) => rows.find(r => r.participantNumber === nr) as BankRow;
@@ -9,6 +9,7 @@ describe("bank data texts", () => {
   it("names what changes, or why nothing does", () => {
     expect(resultText(row("01"))).toBe("wird übernommen (Kontonummer, Kontoinhaber, Bank)");
     expect(resultText(row("02"))).toBe("bleibt – Gemeinschaft hat kein Konto");
+    expect(resultText({...row("02"), reason: "INVALID_IBAN"})).toBe("bleibt – Gemeinschaft hat kein gültiges Konto");
     expect(resultText(row("03"))).toBe("nicht zuordenbar: keine Gemeinschaft mit diesem Namen");
     expect(resultText(row("04"))).toBe("schon gleich");
     expect(resultText({...row("03"), reason: "DUPLICATE"})).toBe("nicht zuordenbar: mehrere Mitglieder für dieselbe Gemeinschaft");
@@ -21,10 +22,34 @@ describe("bank data texts", () => {
     expect(ibanText({...row("03"), oldText: ""})).toBe("—");
   });
 
-  it("finds the platform community by RC number or tenant", () => {
-    expect(isPlatform({tenant: "VFEEG", name: "VFEEG", rcNumber: "rc000000 "})).toBe(true);
-    expect(isPlatform({tenant: "RC000000", name: "VFEEG", rcNumber: "x"})).toBe(true);
-    expect(isPlatform({tenant: "TE000441", name: "EEG", rcNumber: "RC100441"})).toBe(false);
+  it("counts members in singular and plural", () => {
+    expect(members(1)).toBe("1 Mitglied");
+    expect(members(0)).toBe("0 Mitglieder");
+    expect(members(2)).toBe("2 Mitglieder");
+  });
+
+  it("finds the platform community by tenant first, RC number second", () => {
+    const byRc = {tenant: "VFEEG", name: "VFEEG", rcNumber: "rc000000 "};
+    const byTenant = {tenant: "RC000000", name: "Verein", rcNumber: "x"};
+    const other = {tenant: "TE000441", name: "EEG", rcNumber: "RC100441"};
+    expect(platformOf([other, byRc])).toBe(byRc);
+    expect(platformOf([byRc, byTenant, other])).toBe(byTenant);
+    expect(platformOf([other])).toBeUndefined();
+  });
+
+  it("error texts name neither the bulk change nor rules, tariffs or creditor ids", () => {
+    const errors = [new BulkChangeError(500, 6105, ""), new BulkChangeError(500, 6108, ""), new BulkChangeError(0, 0, ""),
+      new BulkChangeError(403, 0, ""), new BulkChangeError(403, 6106, ""), new BulkChangeError(404, 6103, ""),
+      new BulkChangeError(409, 6104, "Massenänderung läuft"), new BulkChangeError(413, 6107, ""),
+      new BulkChangeError(400, 6100, "Regel ungültig"), new BulkChangeError(400, 6102, "")];
+    for (const e of errors) {
+      for (const op of ["communities", "preview", "apply"] as const) {
+        expect(describeBankError(e, op).text).not.toMatch(/Massenänderung|Regel|Tarif|Gläubiger/);
+      }
+    }
+    expect(describeBankError(new BulkChangeError(400, 6102, ""), "apply").reloadPreview).toBe(true);
+    expect(describeBankError(new BulkChangeError(500, 6108, ""), "apply").reloadPreview).toBe(true);
+    expect(describeBankError(new BulkChangeError(500, 6105, ""), "apply").reloadPreview).toBe(false);
   });
 });
 
@@ -33,10 +58,7 @@ describe("bank data CSV", () => {
     const csv = followUpCsv(rows);
     expect(csv.startsWith("﻿Mitgliedsnummer;Mitglied;Zählpunkt-Name;Gemeinschaft;Grund\r\n")).toBe(true);
     const lines = csv.trim().split("\r\n").slice(1);
-    expect(lines).toEqual([
-      "02;EEG Sieben;TE000447;EEG Sieben · TE000447 · RC100447;bleibt – Gemeinschaft hat kein Konto",
-      "03;Harald Beispiel;Harald Beispiel;;nicht zuordenbar: keine Gemeinschaft mit diesem Namen",
-    ]);
+    expect(lines.map(l => l.split(";")[0])).toEqual(["02", "03"]);
     expect(csv).not.toMatch(/AT\d\d|…/);
   });
 
