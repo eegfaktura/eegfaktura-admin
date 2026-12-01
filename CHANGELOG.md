@@ -8,6 +8,8 @@ this changelog highlights the changes relevant for overview and operations.
 
 ## [Unreleased]
 
+## [1.7.0] – 2026-12-01
+
 ### Added
 - **Page „Abgleich von RC000000“** (bank data of the communities; konzept-bankdaten-plattform-gemeinschaft.md), next to „Massenänderung“, for the
   platform community VFEEG (RC000000) only, without a choice: „Vorschau“ shows the counts and one row per member with
