@@ -1,5 +1,5 @@
 import {alpha, styled} from "@mui/material/styles";
-import {InputBase} from "@mui/material";
+import {InputBase, SxProps, Theme} from "@mui/material";
 import SearchIcon from "@mui/icons-material/Search";
 import {ChangeEvent, FC} from "react";
 
@@ -41,8 +41,8 @@ const StyledInputBase = styled(InputBase)(({ theme }) => ({
   },
 }));
 
-export const SearchInputComponent:FC<{setSearchItem: (item: string|undefined) => void, label: string}> = ({setSearchItem, label}) => (
-  <Search>
+export const SearchInputComponent:FC<{setSearchItem: (item: string|undefined) => void, label: string, sx?: SxProps<Theme>}> = ({setSearchItem, label, sx}) => (
+  <Search sx={sx}>
     <SearchIconWrapper>
       <SearchIcon />
     </SearchIconWrapper>

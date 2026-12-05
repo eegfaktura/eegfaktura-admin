@@ -34,7 +34,7 @@ this changelog highlights the changes relevant for overview and operations.
   (`NavLink`, `useMatch`); the Redux slice for the open page and `PageWrapper` are gone. `RegistrationContext` holds the
   Excel list once (no derived state, no unused functions), the registration defaults, the settlement interval texts, the
   status snackbar and the tenant-from-RC-number effect exist once; `IbanInput` builds on `FormInput`, the search field is
-  one component (the spacing of the member search bar follows the community search). The registration request no longer
+  one component (the spacing of the member search bar follows the community search, it still fills the bar). The registration request no longer
   carries fields the admin-backend does not read (`settlement`, `pontonInfo.host`, `pontonInfo.port`,
   `pontonInfo.confirmPassword`). `EegService.getParticipants` encodes the tenant in the URL (no difference for valid
   tenants). CRA leftovers outside `src` (manifest, `index.html`, README facts, unused `@maskito/kit`) cleaned up;

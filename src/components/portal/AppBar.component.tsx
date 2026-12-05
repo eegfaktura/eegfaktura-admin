@@ -19,7 +19,7 @@ export const SearchBarComponent: FC = () => {
           >
             Mitglieder
           </Typography>
-          <SearchInputComponent setSearchItem={setSearchItem} label="Mitglieder suchen" />
+          <SearchInputComponent setSearchItem={setSearchItem} label="Mitglieder suchen" sx={{flexGrow: 1}} />
         </Toolbar>
       </AppBar>
     </Box>
