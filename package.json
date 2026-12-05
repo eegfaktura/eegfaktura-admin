@@ -45,7 +45,7 @@
     "@vitejs/plugin-react": "^4.7.0",
     "@vitest/coverage-v8": "^4.1.12",
     "confusing-browser-globals": "^1.0.11",
-    "eslint": "^8.57.1",
+    "eslint": "^10.16.0",
     "eslint-plugin-import": "^2.32.0",
     "eslint-plugin-jsx-a11y": "^6.10.2",
     "eslint-plugin-react": "^7.37.5",
