@@ -161,8 +161,9 @@ export interface Metering {
   modifiedBy: string,
   processState: MeteringProcessStateType,
   participantState: ParticipantState,
-  activeSince: Date,
-  inactiveSince: Date,
+  // epoch ms, the admin-backend sends no date for a meter without one
+  activeSince?: number,
+  inactiveSince?: number,
   partFact: number,
   activationCode?: string
   activationMode: 'ONLINE' | 'OFFLINE'
