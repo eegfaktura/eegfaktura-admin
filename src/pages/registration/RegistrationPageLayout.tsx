@@ -1,5 +1,5 @@
 import React, {useEffect} from "react";
-import {Outlet} from "react-router-dom";
+import {Outlet} from "react-router";
 import {Api} from "../../services/eeg.service";
 import {setOperators} from "../../redux/features/eegStateSlice";
 import {useDispatch} from "react-redux";
