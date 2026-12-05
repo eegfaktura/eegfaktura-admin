@@ -7,8 +7,6 @@ ADD build /var/www/html/registration-web/
 ADD caddy.conf /etc/caddy/Caddyfile
 ADD keycloak-config.json /srv
 
-#VOLUME /var/www/html/registration-web/config
-
 # CVE-2026-111497: caddy:2.11.7 bringt brotli-libs 1.2.0 mit, ein neueres Caddy-Image gibt es
 # noch nicht. Entfernen, sobald die Basis mindestens 1.2.1-r0 enthaelt.
 RUN apk add --no-cache 'brotli-libs>=1.2.1-r0'
