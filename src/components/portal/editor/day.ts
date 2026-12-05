@@ -1,4 +1,4 @@
-import moment from "moment/moment";
+import moment from "moment";
 
 // The backend takes epoch ms and keeps the calendar day of that moment in its own zone (Europe/Berlin). Noon UTC is the
 // picked day there whatever the browser's zone, local midnight is not (261005-ca3). A date of the row that was not

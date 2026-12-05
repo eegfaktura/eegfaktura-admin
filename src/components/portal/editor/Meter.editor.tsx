@@ -21,7 +21,8 @@ import {rejectInvalidDate} from "./day";
 // What a dialog changes of a metering point: the process state, or one of its dates
 export type MeterEdit = "processState" | "activeSince" | "inactiveSince"
 
-const DATE_EDITS = {
+const EDITS = {
+  processState: {label: "Prozessstatus", header: "Prozessstatus ändern"},
   activeSince: {label: "Aktiv seit", header: "Aktiv seit ändern"},
   inactiveSince: {label: "Inaktiv seit", header: "Inaktiv seit ändern"},
 }
@@ -68,7 +69,7 @@ const MeterEditForm: FC = () => {
               },
             } as Partial<PaperProps>}
     >
-      <DialogTitle>{edit === "processState" ? "Prozessstatus ändern" : edit ? DATE_EDITS[edit].header : ""}</DialogTitle>
+      <DialogTitle>{edit ? EDITS[edit].header : ""}</DialogTitle>
       <DialogContent>
         {error && <Alert severity="error">{error}</Alert>}
         <FormControl>
@@ -91,7 +92,7 @@ const MeterEditForm: FC = () => {
                   </RadioGroup>)} />
             </>
           ) : edit ? (
-            <DayPickerField control={control} name={edit} label={DATE_EDITS[edit].label}/>
+            <DayPickerField control={control} name={edit} label={EDITS[edit].label}/>
           ) : null}
         </FormControl>
       </DialogContent>
