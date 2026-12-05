@@ -1,7 +1,6 @@
-import React, {useEffect, useMemo, useState} from "react";
+import {useEffect, useMemo, useState} from "react";
 import {Alert, Box, Card, CardActionArea, CardContent, CircularProgress, Grid} from "@mui/material";
 import {Api} from "../../services/eeg.service";
-import {EegMember} from "../../model/eeg.model";
 import EegMemberDetailsComponent from "../../components/portal/EegMemberDetails.component";
 import {useDispatch, useSelector} from "react-redux";
 import {allEegs, selectedEeg, setEegAll, setSelectedEeg} from "../../redux/features/eegStateSlice"
@@ -13,7 +12,6 @@ import {SearchInputComponent} from "../../components/portal/components/SearchInp
 
 const PortalPageLayout = () => {
 
-  // const [members, setMembers] = useState<EegMember[]>()
   const dispatch = useDispatch()
 
   const members = useSelector(allEegs)
@@ -31,24 +29,10 @@ const PortalPageLayout = () => {
   }, [dispatch]);
 
   const filteredMembers = useMemo(() => {
-    if (filterString) {
-      return members.filter(m => m.tenant.toLowerCase().indexOf(filterString.toLowerCase()) > -1 || m.name.toLowerCase().indexOf(filterString.toLowerCase()) > -1)
-    }
-    return members
+    const filter = filterString?.toLowerCase()
+    const shown = filter ? members.filter(m => m.tenant.toLowerCase().includes(filter) || m.name.toLowerCase().includes(filter)) : members
+    return [...shown].sort((a, b) => a.tenant > b.tenant ? 1 : -1)
   }, [filterString, members])
-
-  const card = (m: EegMember) => (
-    <React.Fragment>
-      <CardContent sx={{pb: 1, '&:last-child': { pb: 1 }}} className={classNames("eeg-card", {"selected": m.tenant === eegSelected?.tenant})}>
-        <div className={classNames("eeg-card-content", {"selected": m.tenant === eegSelected?.tenant})}>
-          <div style={{display: "flex", flexDirection: "row", justifyContent: "space-between", width: "100%"}}>
-            <div>{m.tenant}</div>
-          </div>
-          <div style={{fontSize: "12px"}}>{m.name}</div>
-        </div>
-      </CardContent>
-    </React.Fragment>
-  );
 
   // a list loaded before stays visible while it is loaded again
   if (members.length === 0) {
@@ -75,12 +59,20 @@ const PortalPageLayout = () => {
             <div style={{overflow: "auto", flex: "1"}}>
               <Box style={{display: "flex", flexDirection: "column", rowGap: "10px", width: "100%", padding: "12px"}}
                    overflow="auto">
-                {filteredMembers && filteredMembers.sort((a:EegMember, b:EegMember) => a.tenant > b.tenant ? 1 : -1).map((m, i) => {
+                {filteredMembers.map((m, i) => {
+                  const selected = m.tenant === eegSelected?.tenant
                   return (
                     <Card variant="outlined" key={i}>
                       <CardActionArea onClick={() => dispatch(setSelectedEeg(m))}
-                                      aria-current={m.tenant === eegSelected?.tenant ? "true" : undefined}>
-                        {card(m)}
+                                      aria-current={selected ? "true" : undefined}>
+                        <CardContent sx={{pb: 1, '&:last-child': { pb: 1 }}} className={classNames("eeg-card", {selected})}>
+                          <div className={classNames("eeg-card-content", {selected})}>
+                            <div style={{display: "flex", flexDirection: "row", justifyContent: "space-between", width: "100%"}}>
+                              <div>{m.tenant}</div>
+                            </div>
+                            <div style={{fontSize: "12px"}}>{m.name}</div>
+                          </div>
+                        </CardContent>
                       </CardActionArea>
                     </Card>
                   )
