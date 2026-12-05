@@ -20,6 +20,8 @@ this changelog highlights the changes relevant for overview and operations.
   process state and the dates starts from the current values at every opening; before, the cell kept the cancelled
   input for the next opening. If the grid operators cannot be loaded for the registration pages, the page says so
   (CQ 261205-mm3-15) instead of an empty selection without a reason.
+- **The registration form is empty again after a registration** (admin 261205-mm4): after a successful registration, and after
+  any error except „EEG exists“, the form of a community that was typed by hand kept all values including the passwords.
 
 ### Changed
 - **Code quality, full review of December** (CQ 261205-mm3-1, -2, -4 to -7, -10 to -14, -16 to -22): no behaviour

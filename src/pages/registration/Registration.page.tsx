@@ -83,6 +83,9 @@ const RegistrationPage: FC = () => {
 
   const handleReset = () => {
     setActiveStep(0);
+    // the empty form: the effect above resets only when the context hands over another EEG (261205-mm4); with the next
+    // row of an Excel list it overrides this
+    formMethods.reset(initialEeg)
     reset()
   };
 
