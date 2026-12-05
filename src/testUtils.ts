@@ -3,10 +3,11 @@ import {onTestFinished, vi} from "vitest";
 import {Api, EegService} from "./services/eeg.service";
 
 // fetch answers every call with the status and the JSON body (vitest restores fetch after the test)
-export const answer = (status: number, body: unknown) => {
+export const answer = (status: number, body: unknown, statusText = "") => {
   const fetchMock = vi.fn().mockResolvedValue({
     ok: status >= 200 && status < 300,
     status,
+    statusText,
     json: async () => body,
     text: async () => (body === undefined ? "" : JSON.stringify(body)),
   });

@@ -29,6 +29,19 @@ export class APIError extends Error {
   }
 }
 
+// A failed answer as APIError: the admin-backend's {code, message}, otherwise code 500 and the status text.
+const toApiError = (response: Response, body: string): APIError => {
+  try {
+    const bodyData = JSON.parse(body);
+    if (bodyData.code) {
+      return new APIError(response.status, bodyData.code, bodyData.message ? bodyData.message : response.statusText);
+    }
+  } catch (e) {
+    // no JSON body
+  }
+  return new APIError(response.status, 500, response.statusText);
+}
+
 interface IApi {
   eegService: EegService
   portalService: PortalService
@@ -58,29 +71,14 @@ export class EegService {
 
   private async handleErrors(response: Response) {
     if (!response.ok) {
-      let apiError: APIError
-      const body = await response.text();
-      if (body) {
-        try {
-          const bodyData = JSON.parse(body);
-          if (bodyData.code) {
-            apiError = new APIError(response.status, bodyData.code, bodyData.message ? bodyData.message : response.statusText);
-          } else {
-            apiError = new APIError(response.status, 500, response.statusText);
-          }
-        } catch (e) {
-          apiError = new APIError(response.status, 500, response.statusText);
-        }
-      } else {
-        apiError = new APIError(response.status, 500, response.statusText);
-      }
-      throw apiError
+      throw toApiError(response, await response.text())
     }
     return response;
   }
 
-  // Success is HTTP 200 up to admin-backend#59 and 201 since, with the same body.
-  async registerEeg(eeg: EegRegister): Promise<EegRegistered> {
+  // Success is HTTP 200 up to admin-backend#59 and 201 since, with the same body; an empty body is a success without
+  // the summary of the logins.
+  async registerEeg(eeg: EegRegister): Promise<EegRegistered | undefined> {
     const token = await this.getUser()
     return await fetch(`${ADMIN_API_SERVER}/eeg/register`, {
       method: 'POST',
@@ -89,7 +87,10 @@ export class EegService {
         'Authorization': `Bearer ${token}`
       },
       body: JSON.stringify(eeg)
-    }).then(this.handleErrors).then(res => res.json());
+    }).then(this.handleErrors).then(async res => {
+      const body = await res.text()
+      return body ? JSON.parse(body) : undefined
+    });
   }
 
   async getAccounts(tenant: string): Promise<AccountView[]> {
@@ -126,20 +127,25 @@ export class EegService {
     })
     // The outcome is {status, message} in the body: up to admin-backend#59 always with HTTP 200, since then with
     // HTTP 400 (communication MAIL/NONE) or 502 (Ponton failed). Both read the same.
-    if (!res.ok && res.status !== 400 && res.status !== 502) {
-      // not an outcome of the registration (e.g. the auth middleware): as every other call
-      await this.handleErrors(res);
-    }
-    let data: PontonRegisterResponse;
+    const body = await res.text();
+    let data: PontonRegisterResponse | undefined;
     try {
-      data = await res.json();
+      const parsed = JSON.parse(body);
+      data = typeof parsed === "object" && parsed !== null ? parsed : undefined;
     } catch (e) {
-      throw new APIError(res.status, 500, res.ok ? "Ponton-Registrierung: ungültige Antwort vom Server" : res.statusText);
+      data = undefined;
     }
-    const status = typeof data?.status === "number" ? data.status : res.status;
-    if (!res.ok || status < 200 || status > 299) {
-      throw new APIError(res.status, status,
-        `${data?.message || "Ponton-Registrierung fehlgeschlagen"} (Registrierung bei Ponton evtl. bereits erfolgt; ein erneuter Versuch kann "bereits registriert" melden.)`);
+    const outcome = typeof data?.status === "number" && (res.ok || res.status === 400 || res.status === 502);
+    if (!res.ok && !outcome) {
+      // not an outcome of the registration (e.g. the auth middleware or a gateway): as every other call
+      throw toApiError(res, body);
+    }
+    if (data === undefined) {
+      throw new APIError(res.status, 500, "Ponton-Registrierung: ungültige Antwort vom Server");
+    }
+    if (outcome && (!res.ok || data.status < 200 || data.status > 299)) {
+      throw new APIError(res.status, data.status,
+        `${data.message || "Ponton-Registrierung fehlgeschlagen"} (Registrierung bei Ponton evtl. bereits erfolgt; ein erneuter Versuch kann "bereits registriert" melden.)`);
     }
     return data;
   }
