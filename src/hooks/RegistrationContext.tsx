@@ -1,5 +1,5 @@
 import React, {createContext, FC, ReactNode, useState} from "react";
-import {AccountInfo, AccountUser, EegRegister} from "../model/eeg.model";
+import {AccountInfo, AccountUser, EegRegister, GridOperator} from "../model/eeg.model";
 import {useSelector} from "react-redux";
 import {selectGridOperators} from "../redux/features/eegStateSlice";
 import {areaFromText} from "../model/area";
@@ -27,7 +27,8 @@ const fieldTransformer = {
   "bank_name": "Kontoinhaber",
 }
 
-const initialEeg: EegRegister = {
+// The form of a new community: the pages and the Excel import start from it.
+export const initialEeg: EegRegister = {
   tenant: "", rcNumber: "", communityId: "", online: false, name: "", settlement: "", description: "",
   user: {firstname: "", lastname: "", email: "", username: "", password: "", confirmPassword: ""},
   businessInfo: {legal: "verein", settlementInterval: "MONTHLY"},
@@ -108,19 +109,66 @@ export const normalizeArea = (s?: string): EegRegister["grid"]["area"] =>
 export const legalForArea = (area: EegRegister["grid"]["area"]): EegRegister["businessInfo"]["legal"] =>
   area === "GEA" || area === "P2P" || area === "EVA" ? "keine" : "verein"
 
+const eegFromRow = (data: Record<string, any>, operators: GridOperator[]): EegRegister => {
+  const area = normalizeArea(text(cell(data, fieldTransformer.area)))
+  const operatorId = text(cell(data, fieldTransformer.operator_id))
+  return {
+    tenant: text(cell(data, fieldTransformer.tenant)),
+    rcNumber: text(cell(data, fieldTransformer.tenant)),
+    communityId: text(cell(data, fieldTransformer.community_id)),
+    online: false,
+    name: text(cell(data, fieldTransformer.name)),
+    settlement: text(cell(data, fieldTransformer.settlementInterval)),
+    description: text(cell(data, fieldTransformer.name)),
+    user: {
+      firstname: text(cell(data, fieldTransformer.firstname)),
+      lastname: text(cell(data, fieldTransformer.lastname)),
+      email: text(cell(data, fieldTransformer.email)),
+      username: calculateUsername(text(cell(data, fieldTransformer.firstname)), text(cell(data, fieldTransformer.lastname))),
+      password: "",
+      confirmPassword: ""
+    },
+    businessInfo: {
+      legal: legalForArea(area),
+      settlementInterval: settlementFromText(text(cell(data, fieldTransformer.settlementInterval)))
+    },
+    grid: {
+      id: operatorId,
+      name: operators.find(o => o.id === operatorId)?.name || "",
+      area,
+      allocation: normalizeAllocation(text(cell(data, fieldTransformer.allocation)))
+    },
+    pontonInfo: {
+      host: "",
+      password: "",
+      username: "",
+      port: 0,
+      confirmPassword: "",
+      domain: "edanet.at",
+      pontonCommType: "NONE"
+    },
+    accountInfo: {iban: text(cell(data, fieldTransformer.iban)), sepa: false, owner: text(cell(data, fieldTransformer.owner))} as AccountInfo,
+    contact: {
+      street: text(cell(data, fieldTransformer.street)),
+      city: text(cell(data, fieldTransformer.city)),
+      zip: text(cell(data, fieldTransformer.zip)),
+      streetNumber: text(cell(data, fieldTransformer.street_nr)),
+      phone: text(cell(data, fieldTransformer.phone)),
+    },
+    accounts: excelAccounts(data),
+  }
+}
+
 interface RegistrationState {
   eeg: EegRegister;
   excelFile: string | null;
-  excelData: Record<string, any>[] | null;
   reset: () => void;
   next: () => void;
-  hasNext: () => boolean;
+  hasNext: boolean;
   prev: () => void;
-  hasPrev: () => boolean;
+  hasPrev: boolean;
   isExcelLoaded: boolean;
   onLoad: (f:string, d:Record<string, any>[]) => void;
-  removeExcel: () => void;
-  rcNumber: () => string
 }
 
 const initialState = {
@@ -130,131 +178,46 @@ const initialState = {
 export const RegistrationContext = createContext(initialState)
 
 const RegistrationProvider: FC<{children: ReactNode}> = ({children}) => {
+  // the Excel list: row 0 is the header, rows 1 and 2... the first EEG is row 2; index is the row shown
+  const [list, setList] = useState<{file: string, rows: Record<string, any>[], index: number} | null>(null);
   const [eeg, setEeg] = useState(initialEeg);
-  const [excelFile, setExcelFile] = useState<string | null>(null);
-  const [excelData, setExcelData] = useState<Record<string, any>[] | null>([]);
-  const [excelIndex, setExcelIndex] = useState(2);
-  const [isExcelLoaded, setIsExcelLoaded] = useState(false);
 
   const operators = useSelector(selectGridOperators)
 
-  const getGridOperatorName = (id: string)=> {
-    return operators.find(o => o.id === id)?.name || ""
+  const show = (file: string, rows: Record<string, any>[], index: number) => {
+    setList({file, rows, index})
+    setEeg(eegFromRow(rows[index], operators))
   }
 
-  const reset = () => {
-    const idx = excelIndex + 1;
-    if (excelData && (excelData?.length || 0) > idx) {
-      setExcelIndex(idx)
-      onLoad_setEegData(excelData[idx])
-      return
-    }
-    setExcelFile(null)
-    setExcelData(null)
-    setIsExcelLoaded(false)
-    setEeg(initialEeg);
+  const clear = () => {
+    setList(null)
+    setEeg(initialEeg)
   }
+
+  const hasNext = list !== null && list.index + 1 < list.rows.length
+  const hasPrev = list !== null && list.index > 2
+
+  const next = () => {
+    if (list && hasNext) show(list.file, list.rows, list.index + 1)
+  }
+
+  const prev = () => {
+    if (list && hasPrev) show(list.file, list.rows, list.index - 1)
+  }
+
+  // after a registration: on to the next EEG of the list, or back to the empty form
+  const reset = () => hasNext ? next() : clear()
 
   const onLoad = (fileName: string, data: Record<string, any>[]) => {
     if (data.length < 3) {
       alert("Keine EEG gefunden: die Liste braucht eine Kopfzeile, zwei weitere Zeilen und dann eine Zeile je EEG.")
       return
     }
-    setExcelFile(fileName)
-    setExcelData(data)
-    setExcelIndex(2)
-    onLoad_setEegData(data[2])
-    setIsExcelLoaded(true);
-  }
-
-  const onLoad_setEegData = (data: Record<string, any>) => {
-    const area = normalizeArea(text(cell(data, fieldTransformer.area)))
-    const formValues: EegRegister = {
-      tenant: text(cell(data, fieldTransformer.tenant)),
-      rcNumber: text(cell(data, fieldTransformer.tenant)),
-      communityId: text(cell(data, fieldTransformer.community_id)),
-      online: false,
-      name: text(cell(data, fieldTransformer.name)),
-      settlement: text(cell(data, fieldTransformer.settlementInterval)),
-      description: text(cell(data, fieldTransformer.name)),
-      user: {
-        firstname: text(cell(data, fieldTransformer.firstname)),
-        lastname: text(cell(data, fieldTransformer.lastname)),
-        email: text(cell(data, fieldTransformer.email)),
-        username: calculateUsername(text(cell(data, fieldTransformer.firstname)), text(cell(data, fieldTransformer.lastname))),
-        password: "",
-        confirmPassword: ""
-      },
-      businessInfo: {
-        legal: legalForArea(area),
-        settlementInterval: settlementFromText(text(cell(data, fieldTransformer.settlementInterval)))
-      },
-      grid: {
-        id: text(cell(data, fieldTransformer.operator_id)),
-        name: getGridOperatorName(text(cell(data, fieldTransformer.operator_id))),
-        area,
-        allocation: normalizeAllocation(text(cell(data, fieldTransformer.allocation)))
-      },
-      pontonInfo: {
-        host: "",
-        password: "",
-        username: "",
-        port: 0,
-        confirmPassword: "",
-        domain: "edanet.at",
-        pontonCommType: "NONE"
-      },
-      accountInfo: {iban: text(cell(data, fieldTransformer.iban)), sepa: false, owner: text(cell(data, fieldTransformer.owner))} as AccountInfo,
-      contact: {
-        street: text(cell(data, fieldTransformer.street)),
-        city: text(cell(data, fieldTransformer.city)),
-        zip: text(cell(data, fieldTransformer.zip)),
-        streetNumber: text(cell(data, fieldTransformer.street_nr)),
-        phone: text(cell(data, fieldTransformer.phone)),
-      },
-      accounts: excelAccounts(data),
-    }
-    setEeg(formValues);
-  }
-
-  const next = () => {
-    if (excelData && hasNext()) {
-      const idx = excelIndex + 1;
-      onLoad_setEegData(excelData[idx])
-      setExcelIndex(idx);
-    }
-  }
-
-  const prev = () => {
-    if (excelData && hasPrev()) {
-      const idx = excelIndex - 1;
-      onLoad_setEegData(excelData[idx])
-      setExcelIndex(idx);
-    }
-  }
-
-  const hasNext = (): boolean => {
-    return (isExcelLoaded && excelData) ? ((excelIndex + 1) < (excelData?.length ?? 0)) : false;
-  }
-
-  const hasPrev = (): boolean => {
-    return (isExcelLoaded && excelData) ? (excelIndex > 2) : false;
-  }
-
-  const removeExcel = () => {
-    setExcelFile(null)
-    setExcelData(null)
-    setExcelIndex(2)
-    setIsExcelLoaded(false)
-    setEeg(initialEeg)
-  }
-
-  const rcNumber = (): string => {
-    return eeg.tenant ?? ""
+    show(fileName, data, 2)
   }
 
   return (
-    <RegistrationContext.Provider value={{eeg, excelFile, excelData, reset, next, hasNext, prev, hasPrev, isExcelLoaded, onLoad, removeExcel, rcNumber}}>
+    <RegistrationContext.Provider value={{eeg, excelFile: list?.file ?? null, reset, next, hasNext, prev, hasPrev, isExcelLoaded: list !== null, onLoad}}>
       {children}
     </RegistrationContext.Provider>
   )

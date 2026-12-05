@@ -78,7 +78,7 @@ const RegistrationPage: FC = () => {
   const [open, setOpen] = React.useState(false);
   const [activeStep, setActiveStep] = React.useState(0);
   const [message, setMessage] = React.useState<{message: string, severity: "success" | "error" | "warning" | "info" | undefined, sticky?: boolean}>({message: "", severity: "success"});
-  const {reset, eeg, rcNumber, isExcelLoaded, excelFile, next, hasNext, prev, hasPrev} = React.useContext(RegistrationContext);
+  const {reset, eeg, isExcelLoaded, excelFile, next, hasNext, prev, hasPrev} = React.useContext(RegistrationContext);
 
   // counts the resets: the check below must run after the render that follows a reset, which registers the fields anew
   const [resets, setResets] = React.useState(0);
@@ -234,14 +234,14 @@ const RegistrationPage: FC = () => {
                     Datei: {excelFile}
                   </Typography>
                   <Typography fontSize={"0.8em"}>
-                    RC-Nummer: {rcNumber()}
+                    RC-Nummer: {eeg.tenant}
                   </Typography>
                 </Box>
                 <Box sx={{flex: '0 0 auto'}}>
-                  <IconButton disabled={!hasPrev()} onClick={() => prev()} aria-label="Vorherige EEG der Liste">
+                  <IconButton disabled={!hasPrev} onClick={() => prev()} aria-label="Vorherige EEG der Liste">
                     <ArrowLeft />
                   </IconButton>
-                  <IconButton disabled={!hasNext()} onClick={() => next()} aria-label="Nächste EEG der Liste">
+                  <IconButton disabled={!hasNext} onClick={() => next()} aria-label="Nächste EEG der Liste">
                     <ArrowRight />
                   </IconButton>
                 </Box>
