@@ -3,6 +3,7 @@ import {BulkField, BulkFileValue} from "../../../services/bulkchange.service";
 import {readWorkbook} from "../../../components/common/readWorkbook";
 import {MAX_FILE_VALUES} from "./rule";
 import {FIELD_LABELS} from "./texts";
+import {num} from "../format";
 
 // "Wert aus Datei" (konzept-massenaenderungen.md, Teil 2): the support fills in the template
 // public/vorlage-massenaenderung.xlsx (columns Mitgliedsnummer, Name, Mandatsreferenz, Mandatsdatum) and loads it.
@@ -42,7 +43,7 @@ function cellText(cell: XLSX.CellObject | undefined, date1904: boolean): string 
 }
 
 // More rows than read: the file is refused (rows below the cap must not drop out silently).
-export const TOO_MANY_ROWS = `Die Datei hat mehr als ${MAX_ROWS.toLocaleString("de-AT")} Zeilen. Bitte aufteilen.`;
+export const TOO_MANY_ROWS = `Die Datei hat mehr als ${num(MAX_ROWS)} Zeilen. Bitte aufteilen.`;
 
 // The first sheet as text cells, rows and columns from A1 (index + 1 = Excel row number); one row more than the
 // cap, so that templateValues sees a file that is too long.

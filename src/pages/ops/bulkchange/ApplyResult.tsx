@@ -1,7 +1,8 @@
 import React, {FC} from "react";
 import {Alert, Box, Button, List, ListItem, ListItemText, Stack, Typography} from "@mui/material";
 import {BulkApplyResult, BulkField, BulkRow, BulkSkip, rowKey} from "../../../services/bulkchange.service";
-import {num, RowsTable, RunHints} from "./PreviewTable";
+import {RowsTable, RunHints} from "./PreviewTable";
+import {num} from "../format";
 import {SKIP_TEXTS} from "./texts";
 
 // Step 4, after apply: written hits with the hints of the applied plan (also as CSV for the ticket), skipped

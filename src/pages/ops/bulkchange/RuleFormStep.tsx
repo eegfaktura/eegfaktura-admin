@@ -1,7 +1,8 @@
 import React, {Dispatch, FC, SetStateAction} from "react";
 import {MenuItem, Stack, TextField, Typography} from "@mui/material";
 import {BulkDirection, BulkTariff} from "../../../services/bulkchange.service";
-import {actionsFor, CONDITIONS, DEBIT_TYPES, DIRECTIONS, FIELDS, formProblems, RuleForm, tariffOptions, todayIso, valueKind, initialForm} from "./rule";
+import {actionsFor, CONDITIONS, DEBIT_TYPES, DIRECTIONS, FIELDS, formProblems, RuleForm, tariffOptions, valueKind, initialForm} from "./rule";
+import {todayIso} from "../format";
 import {ACTION_LABELS, clearLabel, CONDITION_LABELS, DEBIT_TYPE_LABELS, DIRECTION_LABELS, FIELD_LABELS, tariffLabel} from "./texts";
 import FileValuesInput from "./FileValuesInput";
 

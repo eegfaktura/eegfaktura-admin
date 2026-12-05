@@ -1,6 +1,6 @@
 import {BankClass, BankRow, BulkCommunity} from "../../../services/bulkchange.service";
 import {csvText} from "../bulkchange/csv";
-import {num} from "../bulkchange/PreviewTable";
+import {num} from "../format";
 import type {ErrorTexts} from "../bulkchange/texts";
 
 // Texts and the CSV of "Bankdaten übernehmen" (konzept-bankdaten-plattform-gemeinschaft.md).

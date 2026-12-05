@@ -7,8 +7,7 @@ import {Api} from "../../../services/eeg.service";
 import {bankApplyItems, BankApplyResult, BankPlan, BankRow, BulkChangeService} from "../../../services/bulkchange.service";
 import {describeError, ErrorView} from "../bulkchange/texts";
 import {downloadCsv} from "../bulkchange/csv";
-import {todayIso} from "../bulkchange/rule";
-import {num} from "../bulkchange/PreviewTable";
+import {num, todayIso} from "../format";
 import {
   BANK_ERROR_TEXTS, communityText, DIRECT_DEBIT_TEXT, followUpCsv, followUpFileName, ibanText, members, PLATFORM,
   resultText,

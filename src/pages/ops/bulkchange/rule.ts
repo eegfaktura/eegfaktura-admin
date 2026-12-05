@@ -1,4 +1,5 @@
 import {BulkAction, BulkCondition, BulkDirection, BulkField, BulkFileValue, BulkRule, BulkTariff} from "../../../services/bulkchange.service";
+import {num, todayIso} from "../format";
 
 // The rule matrix of konzept-massenaenderungen.md (Tech Design A), the same as backend's BulkRule.Validate:
 // the form offers only these combinations and builds the request body from them.
@@ -63,10 +64,6 @@ const isCalendarDate = (t: string) => {
   return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === t;
 };
 
-// Today as ISO date in the browser's time zone (the date input's max).
-export const todayIso = (now = new Date()) =>
-  `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
-
 // Checks one value of the field's kind; returns the German problem or null.
 export function valueProblem(kind: ValueKind, v: string, setting: boolean, today = todayIso()): string | null {
   const t = v.trim();
@@ -94,7 +91,7 @@ export function formProblems(f: RuleForm, today = todayIso()): Partial<Record<"v
   if (f.action === "FROM_FILE") {
     if (!f.fileValues) out.value = "Vorlage ausfüllen und laden";
     else if (f.fileValues.length === 0) out.value = "Die Datei hat keine Zeile mit Mitgliedsnummer und Wert";
-    else if (f.fileValues.length > MAX_FILE_VALUES) out.value = `Höchstens ${MAX_FILE_VALUES.toLocaleString("de-AT")} Zeilen mit Wert je Lauf`;
+    else if (f.fileValues.length > MAX_FILE_VALUES) out.value = `Höchstens ${num(MAX_FILE_VALUES)} Zeilen mit Wert je Lauf`;
   }
   if (f.condition === "EQUALS") {
     const p = valueProblem(kind, f.conditionValue, false, today);

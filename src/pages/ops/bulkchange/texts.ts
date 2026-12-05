@@ -1,4 +1,5 @@
 import {BulkAction, BulkChangeError, BulkClass, BulkCommunity, BulkCondition, BulkDirection, BulkField, BulkRule, BulkTariff} from "../../../services/bulkchange.service";
+import {num} from "../format";
 
 // German texts of the bulk change page. backend sends codes (classes, F1–F8, H1–H10, L1–L3, skip reasons,
 // error codes 6100–6107); the texts belong to admin (konzept-massenaenderungen.md, Fachliche Logik 7 and 8).
@@ -60,7 +61,7 @@ export function ruleSummary(rule: BulkRule, c: BulkCommunity, tariffs: BulkTarif
   const action = rule.action === "CLEAR" ? clearLabel(rule.field) : ACTION_LABELS[rule.action];
   const value = rule.action === "SET" ? ` „${valueText(rule.field, rule.value ?? "", tariffs)}“`
     : rule.action === "COPY" ? ` „${rule.prefix ?? ""}‹Mitgliedsnummer›${rule.suffix ?? ""}“`
-      : rule.action === "FROM_FILE" ? ` (${(rule.values?.length ?? 0).toLocaleString("de-AT")} Zeilen)` : "";
+      : rule.action === "FROM_FILE" ? ` (${num(rule.values?.length ?? 0)} Zeilen)` : "";
   const condition = rule.condition === "EQUALS"
     ? `nur wo gleich „${valueText(rule.field, rule.conditionValue ?? "", tariffs)}“` : CONDITION_LABELS[rule.condition];
   return `Gemeinschaft: ${c.name} · Tenant ${c.tenant} (RC ${c.rcNumber}) — ${field}: ${action}${value}, ${condition}`;

@@ -4,7 +4,7 @@ import {FileDownloadOutlined, UploadFileOutlined} from "@mui/icons-material";
 import {BulkField, BulkFileValue} from "../../../services/bulkchange.service";
 import {FileSummary, readSheet, TEMPLATE_URL, templateValues, VALUE_HEADERS} from "./fileValues";
 import {MAX_FILE_VALUES} from "./rule";
-import {num} from "./PreviewTable";
+import {num} from "../format";
 
 // "Wert aus Datei": download the template, fill it in, load it. The file is read in the browser only; onChange gets
 // the pairs of member number and value of the rule's field, or null while no usable file is loaded.

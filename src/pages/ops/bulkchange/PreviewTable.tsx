@@ -7,6 +7,7 @@ import {ErrorOutline, ExpandMore, WarningAmberOutlined} from "@mui/icons-materia
 import {DataGrid, deDE, GridColDef} from "@mui/x-data-grid";
 import {BulkField, BulkPreview, BulkRow, rowKey} from "../../../services/bulkchange.service";
 import {CLASS_LABELS, codeText, ERROR_TEXTS, HINT_TEXTS, RUN_HINT_TEXTS} from "./texts";
+import {num} from "../format";
 
 // Most numbers listed in the "not found" alert; the CSV has all.
 const NOT_FOUND_SHOWN = 50;
@@ -112,8 +113,6 @@ const FILTERS: Record<Filter, (r: BulkRow) => boolean> = {
   error: r => r.class === "ERROR",
   unchanged: r => r.class === "UNCHANGED_CONDITION" || r.class === "UNCHANGED_TARGET" || r.class === "UNCHANGED_NOT_IN_FILE",
 };
-
-export const num = (n: number) => n.toLocaleString("de-AT");
 
 export const unchangedTotal = (c: BulkPreview["counts"]) => c.unchangedCondition + c.unchangedTarget + c.unchangedNotInFile;
 

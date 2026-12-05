@@ -1,7 +1,7 @@
 import React, {FC} from "react";
 import {Alert, Button, Checkbox, FormControlLabel, LinearProgress, Stack, Typography} from "@mui/material";
 import {BulkCommunity, BulkRule, BulkTariff} from "../../../services/bulkchange.service";
-import {num} from "./PreviewTable";
+import {num} from "../format";
 import {ErrorView, ruleSummary} from "./texts";
 
 // Step 4: what is about to happen (community and rule in one line, the effects), the confirmation and the

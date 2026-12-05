@@ -7,7 +7,8 @@ import RuleFormStep, {TariffStatus} from "./RuleFormStep";
 import PreviewTable, {Filter} from "./PreviewTable";
 import ApplyResult from "./ApplyResult";
 import ApplyStep from "./ApplyStep";
-import {buildRule, formProblems, initialForm, RuleForm, todayIso, valueKind} from "./rule";
+import {buildRule, formProblems, initialForm, RuleForm, valueKind} from "./rule";
+import {todayIso} from "../format";
 import {BulkOperation, describeError, ErrorView} from "./texts";
 import {csvFileName, downloadCsv, previewCsv} from "./csv";
 
