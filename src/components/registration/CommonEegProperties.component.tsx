@@ -10,6 +10,7 @@ import {
 
 import ExcelUploader from "../common/ExcelUploader";
 import {legalForArea, RegistrationContext} from "../../hooks/RegistrationContext";
+import {useTenantFromRcNumber} from "../../hooks/useTenantFromRcNumber";
 
 const CommonEegPropertiesComponent: FC = () => {
 
@@ -17,10 +18,7 @@ const CommonEegPropertiesComponent: FC = () => {
 
   const {control, setValue, getFieldState} = useFormContext()
 
-  const rcNr = useWatch({control: control, name: "rcNumber"})
-  useEffect(() => {
-    setValue("tenant", rcNr)
-  }, [rcNr, setValue]);
+  useTenantFromRcNumber(control, setValue)
 
   // the legal form follows the type (platform#287: GEA and P2P need no legal entity), until it is chosen by hand
   const area = useWatch({control: control, name: "grid.area"})

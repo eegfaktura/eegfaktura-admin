@@ -1,5 +1,5 @@
 import React, {FC, useEffect} from "react";
-import {Alert, Box, Button, IconButton, Step, StepLabel, Stepper, Typography} from "@mui/material";
+import {Box, Button, IconButton, Step, StepLabel, Stepper, Typography} from "@mui/material";
 
 import {FormProvider, useForm} from "react-hook-form";
 import {AccountResult, EegRegister} from "../../model/eeg.model";
@@ -7,7 +7,7 @@ import CommonEegPropertiesComponent from "../../components/registration/CommonEe
 import UserEegPropertiesComponent from "../../components/registration/UserEegProperties.component";
 import PontonPropertiesComponent from "../../components/registration/PontonProperties.component";
 import {Api, APIError} from "../../services/eeg.service";
-import Snackbar, { SnackbarCloseReason } from '@mui/material/Snackbar';
+import {StatusSnackbar} from "../../components/common/StatusSnackbar";
 import {initialEeg, RegistrationContext} from "../../hooks/RegistrationContext";
 import {ArrowLeft, ArrowRight} from "@mui/icons-material";
 
@@ -156,30 +156,10 @@ const RegistrationPage: FC = () => {
     }
   }
 
-  const handleClose = (
-    event?: React.SyntheticEvent | Event,
-    reason?: SnackbarCloseReason,
-  ) => {
-    if (reason === 'clickaway') {
-      return;
-    }
-
-    setOpen(false);
-  };
-
   return (
     <Box display="flex" flexDirection="column" height="100%" color={"primary.main"} bgcolor={"background.paper"} overflow={"auto"} padding={"24px"}>
       {/* a failed login stays until it is closed */}
-      <Snackbar autoHideDuration={message.sticky ? null : 10000} open={open} onClose={handleClose}>
-        <Alert
-          onClose={handleClose}
-          severity={message.severity}
-          variant="filled"
-          sx={{ width: '100%' }}
-        >
-          {message.message}
-        </Alert>
-      </Snackbar>
+      <StatusSnackbar open={open} onClose={() => setOpen(false)} severity={message.severity} sticky={message.sticky}>{message.message}</StatusSnackbar>
       <FormProvider {...formMethods} >
         <div style={{flex: "1 1 auto"}}>
           <Stepper activeStep={activeStep}>
