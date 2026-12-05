@@ -15,7 +15,27 @@ this changelog highlights the changes relevant for overview and operations.
   now come from `react-router`; admin uses no data router, so the routes and links behave as before. New transitive
   packages: `cookie` 1.1.1, `set-cookie-parser` 2.7.3 (MIT); `@remix-run/router` and `react-router-dom` are gone.
 
+### Fixed
+- **A cancelled edit of a metering point no longer stays in the grid cell** (CQ 261205-mm3-1): the dialog for the
+  process state and the dates starts from the current values at every opening; before, the cell kept the cancelled
+  input for the next opening. If the grid operators cannot be loaded for the registration pages, the page says so
+  (CQ 261205-mm3-15) instead of an empty selection without a reason.
+
 ### Changed
+- **Code quality, full review of December** (CQ 261205-mm3-1, -2, -4 to -7, -10 to -14, -16 to -22): no behaviour
+  change beyond what is named here. The OIDC provider keeps only what it uses (the unused second configuration, empty
+  handlers and `isEnterprise` are gone; the sign-in works as before). One `DayPickerField` and one dialog with one form
+  per edit of a metering point (instead of one form per grid cell and JSX kept in the store); the dates of a meter
+  are typed as epoch ms, as the admin-backend sends them, and are sent as before. The menu is marked from the router
+  (`NavLink`, `useMatch`); the Redux slice for the open page and `PageWrapper` are gone. `RegistrationContext` holds the
+  Excel list once (no derived state, no unused functions), the registration defaults, the settlement interval texts, the
+  status snackbar and the tenant-from-RC-number effect exist once; `IbanInput` builds on `FormInput`, the search field is
+  one component (the spacing of the member search bar follows the community search). The registration request no longer
+  carries fields the admin-backend does not read (`settlement`, `pontonInfo.host`, `pontonInfo.port`,
+  `pontonInfo.confirmPassword`). `EegService.getParticipants` encodes the tenant in the URL (no difference for valid
+  tenants). CRA leftovers outside `src` (manifest, `index.html`, README facts, unused `@maskito/kit`) cleaned up;
+  tests stub services and build stores one way.
+
 - **Code quality, December review** (CQ 261205-mm1-1, -4, -6 to -15): bulk change and „Abgleich von RC000000“ share
   one error description (each with its own words, unchanged) and one CSV writer; `num`/`todayIso` in
   `src/pages/ops/format.ts`; the DataGrid takes its German texts only from the theme (`src/theme.ts`); unused service
