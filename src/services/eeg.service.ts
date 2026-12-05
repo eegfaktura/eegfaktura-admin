@@ -47,10 +47,6 @@ export class EegService {
   private async getUser() {
     return this.authService.getToken()
   }
-  private getSecureHeaders(tenant: string, token?: string) {
-    return {'Authorization': `Bearer ${token}`, "tenant": tenant}
-  }
-
   private async withSecureHeaders(headers: Record<string, string>, tenant?: string) {
     const token = await this.getUser()
     let secHeaders: Record<string, string> = { 'Authorization': `Bearer ${token}`}
@@ -150,7 +146,6 @@ export class EegService {
   }
   async getEeg(): Promise<EegMember[]> {
     const token = await this.getUser()
-    // const token = "1234"
     return await fetch(`${ADMIN_API_SERVER}/vfeeg/eeg`, {
       method: 'GET',
       headers: {
@@ -166,7 +161,6 @@ export class EegService {
 
   async getParticipants(tenant: string): Promise<EegParticipant[]> {
     const token = await this.getUser()
-    // const token = "1234"
     return await fetch(`${ADMIN_API_SERVER}/vfeeg/participants?tenant=${tenant}`, {
       method: 'GET',
       headers: {
