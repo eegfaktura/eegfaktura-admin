@@ -9,11 +9,13 @@ import '@testing-library/jest-dom/vitest';
 const storeResets = vi.hoisted(() => [] as (() => void)[]);
 vi.mock("zustand", async (importOriginal) => {
   const zustand = await importOriginal<typeof import("zustand")>();
-  const create = ((init: any) => {
+  const wrap = (init: any) => {
     const store = zustand.create(init);
     storeResets.push(() => store.setState(store.getInitialState(), true));
     return store;
-  }) as typeof zustand.create;
+  };
+  // create(init) and the curried create<T>()(init)
+  const create = ((init: any) => typeof init === "function" ? wrap(init) : wrap) as typeof zustand.create;
   return {...zustand, create};
 });
 beforeEach(() => storeResets.forEach(reset => reset()));
