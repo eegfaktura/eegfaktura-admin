@@ -6,7 +6,7 @@ import {makeStore} from "../../redux/store";
 import {setSelectedEeg} from "../../redux/features/eegStateSlice";
 import {ParticipantProvider} from "./context/participant.context";
 import {EegMember, EegParticipant} from "../../model/eeg.model";
-import {Api, EegService} from "../../services/eeg.service";
+import {deferred, stubEegService} from "../../testUtils";
 import EegMemberDetailsComponent from "./EegMemberDetails.component";
 
 // Choosing another community never shows the members of the one chosen before (admin 261124-mm2): not when its
@@ -27,19 +27,8 @@ vi.mock("./AppBar.component", () => ({SearchBarComponent: () => null}))
 const eeg = (tenant: string) => ({tenant, description: `EEG ${tenant}`, area: "LOCAL"} as EegMember)
 const member = (firstName: string) => ({id: firstName, firstName, lastName: "X", meters: []} as unknown as EegParticipant)
 
-const deferred = <T, >() => {
-  let resolve: (v: T) => void = () => {}
-  const promise = new Promise<T>(res => { resolve = res })
-  return {promise, resolve}
-}
-
-const service = Api.eegService
-afterEach(() => {
-  Api.eegService = service
-})
-
 const mount = (answers: Record<string, () => Promise<EegParticipant[]>>) => {
-  Api.eegService = {getParticipants: (tenant: string) => answers[tenant]()} as unknown as EegService
+  stubEegService({getParticipants: (tenant: string) => answers[tenant]()})
   const store = makeStore()
   render(<Provider store={store}><ParticipantProvider><EegMemberDetailsComponent/></ParticipantProvider></Provider>)
   return (tenant: string) => act(() => { store.dispatch(setSelectedEeg(eeg(tenant))) })

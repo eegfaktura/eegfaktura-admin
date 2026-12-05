@@ -6,6 +6,7 @@ import {openParticipantDialog, ParticipantCellEditDialog, resetParticipantDialog
 import {EegParticipant} from "../../model/eeg.model";
 import {CellEditElement} from "./editor/CellEdit.element";
 import {GridRenderCellParams} from "@mui/x-data-grid";
+import {deferred} from "../../testUtils";
 
 // A failed master-data save must stay visible (admin 261005-ca1): the edit dialogs close
 // only after the save went through and show the error otherwise.
@@ -17,12 +18,6 @@ beforeEach(() => {
   resetParticipantDialog()
 })
 afterEach(() => vi.useRealTimers())
-
-const deferred = () => {
-  let resolve: () => void = () => {}
-  const promise = new Promise<void>(r => { resolve = r })
-  return {promise, resolve}
-}
 
 describe("CellEditDialog", () => {
   it("closes only after the save went through", async () => {

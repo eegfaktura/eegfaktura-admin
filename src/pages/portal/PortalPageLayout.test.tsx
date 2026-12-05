@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import {Provider} from "react-redux";
 import {makeStore} from "../../redux/store";
 import {selectedEeg, setEegAll} from "../../redux/features/eegStateSlice";
-import {Api, EegService} from "../../services/eeg.service";
+import {stubEegService} from "../../testUtils";
 import {EegMember} from "../../model/eeg.model";
 import PortalPageLayout from "./PortalPageLayout";
 
@@ -15,14 +15,9 @@ vi.mock("../../components/portal/EegMemberDetails.component", () => ({default: (
 
 const eegs = [{tenant: "TE100002", name: "EEG Zwei"}, {tenant: "TE100001", name: "EEG Eins"}] as EegMember[]
 
-const service = Api.eegService
-afterEach(() => {
-  Api.eegService = service
-})
-
 // loaded: the list in the store from an earlier visit of the portal
 const mount = (getEeg: () => Promise<EegMember[]>, loaded: EegMember[] = []) => {
-  Api.eegService = {getEeg} as unknown as EegService
+  stubEegService({getEeg})
   const store = makeStore()
   store.dispatch(setEegAll(loaded))
   render(<Provider store={store}><PortalPageLayout/></Provider>)

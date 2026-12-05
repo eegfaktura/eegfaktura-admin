@@ -7,6 +7,7 @@ import {combineReducers, configureStore} from "@reduxjs/toolkit";
 import eegStateSlice from "../../redux/features/eegStateSlice";
 import RegistrationProvider, {RegistrationContext} from "../../hooks/RegistrationContext";
 import ExcelUploader from "./ExcelUploader";
+import {fileWith} from "../../testUtils";
 
 // Uploads a file through the real path of the EEG registration: ExcelUploader -> SheetJS -> RegistrationProvider.
 // __fixtures__/member-list.xlsx is synthetic and written with openpyxl, not with the library under test:
@@ -38,9 +39,7 @@ const mount = () => {
 }
 
 const choose = (input: HTMLInputElement, name: string, content: ArrayBuffer) => {
-  const file = new File([content], name)
-  file.arrayBuffer = async () => content // jsdom's File has no arrayBuffer()
-  fireEvent.change(input, {target: {files: [file]}})
+  fireEvent.change(input, {target: {files: [fileWith(content, name)]}})
 }
 
 const upload = async (name: string, content: ArrayBuffer) => {
