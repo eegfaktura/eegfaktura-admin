@@ -11,7 +11,6 @@ const fieldTransformer = {
   "city": "Ort",
   "zip": "PLZ",
   "settlementInterval": "Abrechnungs-zeitraum",
-  "settlement": "",
   "firstname": "Vorname",
   "lastname": "Nachname",
   "email": "E-Mail",
@@ -29,16 +28,13 @@ const fieldTransformer = {
 
 // The form of a new community: the pages and the Excel import start from it.
 export const initialEeg: EegRegister = {
-  tenant: "", rcNumber: "", communityId: "", online: false, name: "", settlement: "", description: "",
+  tenant: "", rcNumber: "", communityId: "", online: false, name: "", description: "",
   user: {firstname: "", lastname: "", email: "", username: "", password: "", confirmPassword: ""},
   businessInfo: {legal: "verein", settlementInterval: "MONTHLY"},
   grid: {id: "", name: "", area: "LOCAL", allocation: "DYNAMIC"},
   pontonInfo: {
-    host: "",
     password: "",
     username: "",
-    port: 0,
-    confirmPassword: "",
     domain: "edanet.at",
     pontonCommType: "NONE"
   },
@@ -118,7 +114,6 @@ const eegFromRow = (data: Record<string, any>, operators: GridOperator[]): EegRe
     communityId: text(cell(data, fieldTransformer.community_id)),
     online: false,
     name: text(cell(data, fieldTransformer.name)),
-    settlement: text(cell(data, fieldTransformer.settlementInterval)),
     description: text(cell(data, fieldTransformer.name)),
     user: {
       firstname: text(cell(data, fieldTransformer.firstname)),
@@ -138,15 +133,7 @@ const eegFromRow = (data: Record<string, any>, operators: GridOperator[]): EegRe
       area,
       allocation: normalizeAllocation(text(cell(data, fieldTransformer.allocation)))
     },
-    pontonInfo: {
-      host: "",
-      password: "",
-      username: "",
-      port: 0,
-      confirmPassword: "",
-      domain: "edanet.at",
-      pontonCommType: "NONE"
-    },
+    pontonInfo: initialEeg.pontonInfo,
     accountInfo: {iban: text(cell(data, fieldTransformer.iban)), sepa: false, owner: text(cell(data, fieldTransformer.owner))} as AccountInfo,
     contact: {
       street: text(cell(data, fieldTransformer.street)),

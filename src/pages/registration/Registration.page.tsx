@@ -2,13 +2,13 @@ import React, {FC, useEffect} from "react";
 import {Alert, Box, Button, IconButton, Step, StepLabel, Stepper, Typography} from "@mui/material";
 
 import {FormProvider, useForm} from "react-hook-form";
-import {AccountInfo, AccountResult, EegRegister} from "../../model/eeg.model";
+import {AccountResult, EegRegister} from "../../model/eeg.model";
 import CommonEegPropertiesComponent from "../../components/registration/CommonEegProperties.component";
 import UserEegPropertiesComponent from "../../components/registration/UserEegProperties.component";
 import PontonPropertiesComponent from "../../components/registration/PontonProperties.component";
 import {Api, APIError} from "../../services/eeg.service";
 import Snackbar, { SnackbarCloseReason } from '@mui/material/Snackbar';
-import {RegistrationContext} from "../../hooks/RegistrationContext";
+import {initialEeg, RegistrationContext} from "../../hooks/RegistrationContext";
 import {ArrowLeft, ArrowRight} from "@mui/icons-material";
 
 const STATUS_TEXT: Record<AccountResult["status"], string> = {
@@ -47,33 +47,9 @@ export const registerErrorMessage = (e: APIError): {message: string, severity: "
 
 const RegistrationPage: FC = () => {
 
-  const newEeg: EegRegister = {
-    tenant: "", rcNumber: "", communityId: "", online: false, name: "", settlement: "", description: "",
-    user: {firstname: "", lastname: "", email: "", username: "", password: "", confirmPassword: ""},
-    businessInfo: {legal: "verein", settlementInterval: "MONTHLY"},
-    grid: {id: "", name: "", area: "LOCAL", allocation: "DYNAMIC"},
-    pontonInfo: {
-      host: "",
-      password: "",
-      username: "",
-      port: 0,
-      confirmPassword: "",
-      domain: "edanet.at",
-      pontonCommType: "NONE"
-    },
-    accountInfo: {iban: "", sepa: false, owner: ""} as AccountInfo,
-    contact: {
-      street: "",
-      city: "",
-      zip: "",
-      streetNumber: "",
-      phone: "",
-    },
-    accounts: [],
-  }
   const steps = ['Allgemein', 'Betreiber', 'Kommunikation'];
 
-  const formMethods = useForm<EegRegister>({defaultValues: newEeg, mode: "all"});
+  const formMethods = useForm<EegRegister>({defaultValues: initialEeg, mode: "all"});
 
   const [open, setOpen] = React.useState(false);
   const [activeStep, setActiveStep] = React.useState(0);
@@ -146,7 +122,6 @@ const RegistrationPage: FC = () => {
     data.communityId = data.communityId.trim();
     data.description = data.description.trim();
     data.rcNumber = data.rcNumber.trim();
-    data.settlement = data.settlement.trim();
     data.accountInfo.iban = data.accountInfo.iban.trim();
     data.accountInfo.owner = data.accountInfo.owner.trim();
     data.contact.city = data.contact.city.trim();
@@ -154,7 +129,6 @@ const RegistrationPage: FC = () => {
     data.contact.streetNumber = data.contact.streetNumber.trim();
     data.contact.zip = data.contact.zip.trim();
     data.contact.street = data.contact.street.trim();
-    data.pontonInfo.host = data.pontonInfo.host.trim();
     data.pontonInfo.domain = data.pontonInfo.domain.trim();
     data.grid.name = data.grid.name.trim();
     data.grid.id = data.grid.id.trim();

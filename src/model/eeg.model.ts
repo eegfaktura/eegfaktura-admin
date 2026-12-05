@@ -3,7 +3,6 @@ export interface Eeg {
   tenant: string,
   name: string;
   rcNumber: string;
-  settlement: string;
   description: string;
   communityId: string;
   contact: Contact;
@@ -42,11 +41,8 @@ export interface EegGrid {
 
 export interface EegPonton {
   pontonInfo: {
-    host: string
-    port: number
     username: string
     password: string
-    confirmPassword: string
     domain: string
     pontonCommType: 'NONE' | 'KEP' | 'MAIL'
   }
