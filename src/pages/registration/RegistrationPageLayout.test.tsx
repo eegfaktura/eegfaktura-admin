@@ -9,11 +9,11 @@ import RegistrationPageLayout from "./RegistrationPageLayout";
 
 // The grid operators of the registration forms: a failed load is said, not an empty selection without a reason.
 
-const mount = () => {
+const mount = (path = "/") => {
   const store = makeStore()
   render(
     <Provider store={store}>
-      <MemoryRouter><Routes><Route path="/" element={<RegistrationPageLayout/>}/></Routes></MemoryRouter>
+      <MemoryRouter initialEntries={[path]}><Routes><Route path="*" element={<RegistrationPageLayout/>}/></Routes></MemoryRouter>
     </Provider>
   )
   return store
@@ -32,4 +32,14 @@ it("says when the grid operators cannot be loaded", async () => {
   mount()
 
   expect(await screen.findByRole("alert")).toHaveTextContent("Netzbetreiber konnten nicht geladen werden")
+})
+
+it("says nothing on the accounts page, which has no operator selection", async () => {
+  const getOperators = vi.fn(async () => { throw new Error("502") })
+  stubEegService({getOperators})
+  mount("/registration/accounts")
+
+  await vi.waitFor(() => expect(getOperators).toHaveBeenCalled())
+  await new Promise(r => setTimeout(r, 0))
+  expect(screen.queryByRole("alert")).not.toBeInTheDocument()
 })
