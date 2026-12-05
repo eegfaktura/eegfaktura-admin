@@ -3,6 +3,7 @@ import {AccountInfo, AccountUser, EegRegister} from "../model/eeg.model";
 import {useSelector} from "react-redux";
 import {selectGridOperators} from "../redux/features/eegStateSlice";
 import {areaFromText} from "../model/area";
+import {settlementFromText} from "../model/settlement";
 
 const fieldTransformer = {
   "street": "Straße",
@@ -91,16 +92,6 @@ export const excelAccounts = (row: Record<string, any>): AccountUser[] => {
 }
 
 const calculateUsername = (firstname: string, lastname: string) => (lastname.slice(0,6)+firstname.slice(0,3)).toLowerCase()
-
-const normalizeSettlement = (s: string): 'MONTHLY' | "ANNUAL" | "BIANNUAL" | "QUARTER" => {
-  switch (s.toLowerCase()) {
-    case 'jährlich': return "ANNUAL"
-    case 'halbjährlich': return "BIANNUAL"
-    case 'vierteljährlich': return "QUARTER"
-    case 'monatlich': return "MONTHLY"
-  }
-  return "MONTHLY"
-}
 
 // new communities only with dynamic allocation (platform#229, E6): an empty cell, "dynamisch", "dynamic" (any case)
 // give DYNAMIC; "statisch" or anything else gives "", which the form reports as an error of the row
@@ -196,7 +187,7 @@ const RegistrationProvider: FC<{children: ReactNode}> = ({children}) => {
       },
       businessInfo: {
         legal: legalForArea(area),
-        settlementInterval: normalizeSettlement(text(cell(data, fieldTransformer.settlementInterval)))
+        settlementInterval: settlementFromText(text(cell(data, fieldTransformer.settlementInterval)))
       },
       grid: {
         id: text(cell(data, fieldTransformer.operator_id)),

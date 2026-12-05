@@ -3,6 +3,7 @@ import {useFormContext, useWatch} from "react-hook-form";
 import FormInputComponent from "../form/FormInput.component";
 import FormSelectComponent from "../form/FormSelect.component";
 import {AREA_OPTIONS} from "../../model/area";
+import {SETTLEMENT_OPTIONS} from "../../model/settlement";
 import {
   Box, Typography,
 } from "@mui/material";
@@ -54,12 +55,7 @@ const CommonEegPropertiesComponent: FC = () => {
                           rules={{required: "Gemeinschafts-ID fehlt"}} type="text"/>
 
       <FormSelectComponent label={"Abrechnungszeitraum"} placeholder={"Abrechnungszeitraum"} control={control}
-                           name={"businessInfo.settlementInterval"} options={[
-        {key: "MONTHLY", value: "Monatlich"},
-        {key: "QUARTER", value: "Vierteljährlich"},
-        {key: "BIANNUAL", value: "Halbjährlich"},
-        {key: "ANNUAL", value: "Jährlich"},
-      ]}/>
+                           name={"businessInfo.settlementInterval"} options={SETTLEMENT_OPTIONS}/>
 
       <FormSelectComponent name={"businessInfo.legal"} label="Rechtsform" control={control} options={[
         {key: "verein", value: "Verein"},
