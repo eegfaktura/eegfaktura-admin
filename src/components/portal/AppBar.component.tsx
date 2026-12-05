@@ -1,47 +1,7 @@
-import {ChangeEvent, FC } from "react"
-import {AppBar, Box, Toolbar, Typography, InputBase} from "@mui/material"
-import { styled, alpha } from '@mui/material/styles';
-import SearchIcon from '@mui/icons-material/Search';
+import {FC} from "react"
+import {AppBar, Box, Toolbar, Typography} from "@mui/material"
 import {useParticipantContext} from "./context/participant.context";
-
-const Search = styled('div')(({ theme }) => ({
-  position: 'relative',
-  borderRadius: theme.shape.borderRadius,
-  backgroundColor: alpha(theme.palette.common.white, 0.15),
-  '&:hover': {
-    backgroundColor: alpha(theme.palette.common.white, 0.25),
-  },
-  marginRight: theme.spacing(2),
-  marginLeft: 0,
-  width: '100%',
-  [theme.breakpoints.up('sm')]: {
-    marginLeft: theme.spacing(3),
-    width: 'auto',
-  },
-  flexGrow: 1,
-}));
-
-const SearchIconWrapper = styled('div')(({ theme }) => ({
-  padding: theme.spacing(0, 2),
-  height: '100%',
-  position: 'absolute',
-  pointerEvents: 'none',
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-}));
-
-const StyledInputBase = styled(InputBase)(({ theme }) => ({
-  color: 'inherit',
-  width: '100%',
-  '& .MuiInputBase-input': {
-    padding: theme.spacing(1, 1, 1, 0),
-    // vertical padding + font size from searchIcon
-    paddingLeft: `calc(1em + ${theme.spacing(4)})`,
-    transition: theme.transitions.create('width'),
-    width: '100%',
-  },
-}));
+import {SearchInputComponent} from "./components/SearchInput.component";
 
 export const SearchBarComponent: FC = () => {
 
@@ -59,18 +19,7 @@ export const SearchBarComponent: FC = () => {
           >
             Mitglieder
           </Typography>
-          <Search>
-            <SearchIconWrapper>
-              <SearchIcon />
-            </SearchIconWrapper>
-            <StyledInputBase
-              placeholder="Suchen…"
-              inputProps={{ 'aria-label': 'Mitglieder suchen' }}
-              spellCheck={false}
-              onInput={(e: ChangeEvent<HTMLInputElement>) => setSearchItem(e.target?.value)}
-            />
-          </Search>
-
+          <SearchInputComponent setSearchItem={setSearchItem} label="Mitglieder suchen" />
         </Toolbar>
       </AppBar>
     </Box>

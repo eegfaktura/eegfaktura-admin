@@ -41,14 +41,14 @@ const StyledInputBase = styled(InputBase)(({ theme }) => ({
   },
 }));
 
-export const SearchInputComponent:FC<{setSearchItem: (item: string|undefined) => void}> = ({setSearchItem}) => (
+export const SearchInputComponent:FC<{setSearchItem: (item: string|undefined) => void, label: string}> = ({setSearchItem, label}) => (
   <Search>
     <SearchIconWrapper>
       <SearchIcon />
     </SearchIconWrapper>
     <StyledInputBase
       placeholder="Suchen…"
-      inputProps={{ 'aria-label': 'Gemeinschaften suchen' }}
+      inputProps={{ 'aria-label': label }}
       spellCheck={false}
       onInput={(e: ChangeEvent<HTMLInputElement>) => setSearchItem(e.target?.value)}
     />

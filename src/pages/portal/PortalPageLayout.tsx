@@ -67,7 +67,7 @@ const PortalPageLayout = () => {
       <Grid container height="100%" flexDirection={"row"}>
         <Grid item xs={3} height="100%">
           <Box display="flex" flexDirection="column" height="100%" sx={{p: 2}}>
-            <SearchInputComponent setSearchItem={setFilterString}></SearchInputComponent>
+            <SearchInputComponent setSearchItem={setFilterString} label="Gemeinschaften suchen" />
             <div style={{padding: "5px", fontWeight: "bold"}}>Gemeinschaften</div>
             {loadState === "failed" && (
               <Alert severity="error" sx={{mb: 1}}>Neu laden fehlgeschlagen, die Liste ist nicht aktuell.</Alert>
