@@ -73,7 +73,6 @@ const RegistrationPage: FC = () => {
   }
   const steps = ['Allgemein', 'Betreiber', 'Kommunikation'];
 
-  // const {handleSubmit, control, watch, formState: {errors}, reset} = useForm<EegRegister>({defaultValues: newEeg})
   const formMethods = useForm<EegRegister>({defaultValues: newEeg, mode: "all"});
 
   const [open, setOpen] = React.useState(false);
@@ -109,7 +108,6 @@ const RegistrationPage: FC = () => {
   const handleReset = () => {
     setActiveStep(0);
     reset()
-    // formMethods.reset(eeg);
   };
 
   const onSubmit = async (data: EegRegister) => {

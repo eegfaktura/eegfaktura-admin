@@ -21,7 +21,6 @@ export class PortalService {
     return response;
   }
 
-  // async changeProcessState(props: {tenant: string, participantId: string, meteringPoint: string, value: string, activeSince?: moment.Moment, inactiveSince?: moment.Moment}): Promise<Metering> {
   async changeProcessState(proto: string, props: AdminUpdateData): Promise<Metering> {
     const token = await this.getUser()
     const data: Record<string, any> = props;
