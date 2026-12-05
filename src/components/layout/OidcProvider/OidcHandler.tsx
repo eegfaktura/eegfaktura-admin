@@ -20,13 +20,6 @@ export const OidcHandler: FC<PropsWithChildren> = ({ children }) => {
     })()
   }, [auth, hasTriedSignin]);
 
-
-  useEffect(() => {
-    // the `return` is important - addAccessTokenExpiring() returns a cleanup function
-    return auth.events.addAccessTokenExpiring(() => {
-    })
-  }, [auth.events, auth.signinSilent]);
-
   if (auth.error) {
     return (
       <div className="full-screen-center">
@@ -37,15 +30,7 @@ export const OidcHandler: FC<PropsWithChildren> = ({ children }) => {
     );
   }
 
-  if (auth.isLoading) {
-    return (
-      <div className="full-screen-center">
-        <CircularProgress />
-      </div>
-    );
-  }
-
-  if (!auth.isAuthenticated) {
+  if (auth.isLoading || !auth.isAuthenticated) {
     return (
       <div className="full-screen-center">
         <CircularProgress />

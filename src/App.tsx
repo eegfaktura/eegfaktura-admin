@@ -12,15 +12,6 @@ import AccessDenied from "./components/layout/AccessDenied";
 import {hasSuperuserRole} from "./services/superuser";
 import "moment/locale/de";
 
-export const IDENTITY_CONFIG = {
-  response_type: "id_token token",
-  automaticSilentRenew: false,
-  loadUserInfo: false,
-};
-
-export const METADATA_OIDC = {
-};
-
 function App() {
   const auth = useAuth()
   // automatically sign-in
