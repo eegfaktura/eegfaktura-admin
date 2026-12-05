@@ -157,15 +157,19 @@ const BulkChangePage: FC<{ service?: BulkChangeService }> = ({service = Api.bulk
         )}
 
         {preview && (
-          <section>
-            <Divider sx={{mb: 2}}/>
-            <Typography variant="h6" component="h2" gutterBottom>3 Vorschau</Typography>
-            <PreviewTable field={preview.rule.field} preview={preview.data} onDownload={download}/>
-            <Typography variant="h6" component="h2" sx={{mt: 3}} gutterBottom>4 Anwenden</Typography>
-            <ApplyStep community={preview.community} rule={preview.rule} tariffs={tariffs} changedCount={changedCount}
-                       checked={checked} onCheck={setChecked} busy={busy !== null} applying={busy === "apply"} onApply={runApply}
-                       error={error?.op === "apply" ? error.view : null}/>
-          </section>
+          <>
+            <section>
+              <Divider sx={{mb: 2}}/>
+              <Typography variant="h6" component="h2" gutterBottom>3 Vorschau</Typography>
+              <PreviewTable field={preview.rule.field} preview={preview.data} onDownload={download}/>
+            </section>
+            <section>
+              <Typography variant="h6" component="h2" gutterBottom>4 Anwenden</Typography>
+              <ApplyStep community={preview.community} rule={preview.rule} tariffs={tariffs} changedCount={changedCount}
+                         checked={checked} onCheck={setChecked} busy={busy !== null} applying={busy === "apply"} onApply={runApply}
+                         error={error?.op === "apply" ? error.view : null}/>
+            </section>
+          </>
         )}
 
         {result && (

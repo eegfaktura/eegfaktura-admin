@@ -89,7 +89,9 @@ const Legend: FC<{ rows: BulkRow[] }> = ({rows}) => {
   if (codes.length === 0) return null;
   return (
     <Accordion disableGutters>
-      <AccordionSummary expandIcon={<ExpandMore/>}>Bedeutung der Hinweise und Fehler</AccordionSummary>
+      <AccordionSummary expandIcon={<ExpandMore/>} id="legend-header" aria-controls="legend-content">
+        Bedeutung der Hinweise und Fehler
+      </AccordionSummary>
       <AccordionDetails>
         <Stack spacing={1}>
           {codes.map(c => (

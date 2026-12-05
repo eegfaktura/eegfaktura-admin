@@ -15,7 +15,7 @@ describe("PreviewTable", () => {
   it("the legend lists only the codes of this preview", () => {
     render(<PreviewTable field="MANDATE_REFERENCE" preview={preview} onDownload={() => undefined}/>);
     fireEvent.click(screen.getByText("Bedeutung der Hinweise und Fehler"));
-    const legend = screen.getByText("Bedeutung der Hinweise und Fehler").closest(".MuiAccordion-root") as HTMLElement;
+    const legend = screen.getByRole("region", {name: "Bedeutung der Hinweise und Fehler"});
     const codes = within(legend).getAllByText(/^[FH]\d$/).map(e => e.textContent);
     expect(codes).toEqual(["F5", "H6"]);
   });
@@ -53,7 +53,7 @@ describe("RowsTable", () => {
     expect(screen.getByText("Keine Einträge")).toBeInTheDocument();
     expect(screen.getByText("Zeilen pro Seite:")).toBeInTheDocument();
     // the header buttons only show on hover
-    fireEvent.click(document.querySelector('button[aria-label="Menü"]') as HTMLElement);
+    fireEvent.click(screen.getAllByLabelText("Menü")[0]);
     const items = screen.getAllByRole("menuitem").map(i => i.textContent);
     expect(items.length).toBeGreaterThan(0);
     expect(items.some(t => /filter/i.test(t ?? ""))).toBe(false);
