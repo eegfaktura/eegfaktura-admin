@@ -35,6 +35,12 @@ describe("PortalService master-data updates", () => {
     await expect(call(service)).rejects.toThrow("400")
   })
 
+  // since admin-backend#59 the backend's own status (4xx/5xx) or 500 instead of always 400
+  it.each([404, 409, 500, 502])("rejects with the status %i", async (status) => {
+    mockFetch(status, {error: "x"})
+    await expect(service.changeProcessState("PROCESSSTATUS", {...update})).rejects.toThrow(String(status))
+  })
+
   it("keeps the status text in the error when there is one", async () => {
     mockFetch(400, undefined, "Bad Request")
     await expect(service.changeParticipantState("PARTICIPANT", {...update})).rejects.toThrow("400 Bad Request")

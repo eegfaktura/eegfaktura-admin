@@ -79,6 +79,7 @@ export class EegService {
     return response;
   }
 
+  // Success is HTTP 200 up to admin-backend#59 and 201 since, with the same body.
   async registerEeg(eeg: EegRegister): Promise<EegRegistered> {
     const token = await this.getUser()
     return await fetch(`${ADMIN_API_SERVER}/eeg/register`, {
@@ -88,12 +89,7 @@ export class EegService {
         'Authorization': `Bearer ${token}`
       },
       body: JSON.stringify(eeg)
-    }).then(this.handleErrors).then(async res => {
-      if (res.status === 200) {
-        const data = await res.json();
-        return data;
-      }
-    });
+    }).then(this.handleErrors).then(res => res.json());
   }
 
   async getAccounts(tenant: string): Promise<AccountView[]> {
@@ -120,29 +116,32 @@ export class EegService {
     }
   }
 
-  async registerPonton(ponton: PontonRegister): Promise<PontonRegisterResponse | undefined> {
-    return await fetch(`${ADMIN_API_SERVER}/eeg/ponton`, {
+  async registerPonton(ponton: PontonRegister): Promise<PontonRegisterResponse> {
+    const res = await fetch(`${ADMIN_API_SERVER}/eeg/ponton`, {
       method: 'POST',
       headers: await this.withSecureHeaders({
         'Content-Type': 'application/json'
       }),
       body: JSON.stringify(ponton)
-    }).then(this.handleErrors).then(async res => {
-      if (res.status === 200) {
-        let data: PontonRegisterResponse;
-        try {
-          data = await res.json();
-        } catch (e) {
-          throw new APIError(res.status, 500, "Ponton-Registrierung: ungültige Antwort vom Server");
-        }
-        // admin-backend answers HTTP 200 and reports the outcome as status/message in the body
-        if (typeof data?.status === "number" && (data.status < 200 || data.status > 299)) {
-          throw new APIError(res.status, data.status,
-            `${data.message || "Ponton-Registrierung fehlgeschlagen"} (Registrierung bei Ponton evtl. bereits erfolgt; ein erneuter Versuch kann "bereits registriert" melden.)`);
-        }
-        return data;
-      }
-    });
+    })
+    // The outcome is {status, message} in the body: up to admin-backend#59 always with HTTP 200, since then with
+    // HTTP 400 (communication MAIL/NONE) or 502 (Ponton failed). Both read the same.
+    if (!res.ok && res.status !== 400 && res.status !== 502) {
+      // not an outcome of the registration (e.g. the auth middleware): as every other call
+      await this.handleErrors(res);
+    }
+    let data: PontonRegisterResponse;
+    try {
+      data = await res.json();
+    } catch (e) {
+      throw new APIError(res.status, 500, res.ok ? "Ponton-Registrierung: ungültige Antwort vom Server" : res.statusText);
+    }
+    const status = typeof data?.status === "number" ? data.status : res.status;
+    if (!res.ok || status < 200 || status > 299) {
+      throw new APIError(res.status, status,
+        `${data?.message || "Ponton-Registrierung fehlgeschlagen"} (Registrierung bei Ponton evtl. bereits erfolgt; ein erneuter Versuch kann "bereits registriert" melden.)`);
+    }
+    return data;
   }
   async getEeg(): Promise<EegMember[]> {
     const token = await this.getUser()

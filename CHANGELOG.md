@@ -16,6 +16,11 @@ this changelog highlights the changes relevant for overview and operations.
   their labels (screen readers name them). Tests: shared helpers in `src/testUtils.ts`, zustand stores reset in
   `setupTests.ts`, queries by role instead of MUI classes; every error text of both pages pinned word for word. No
   text or behaviour visible to users changes otherwise.
+- **Registration and Ponton read admin-backend's real HTTP status** (eegfaktura-admin-backend#59, CQ admin-backend
+  261205-mm2-3/-6): registration succeeds with 200 or 201 and shows the per-login summary also for a login that
+  failed (formerly code 510); HTTP 502 shows the admin-backend's message as an error; Ponton shows the same message
+  for an outcome in an HTTP 200 body (old) or as HTTP 400/502 (new); old codes 501/502/510 in a 400 map as before.
+  Works with the admin-backend before and after #59, deploy order does not matter.
 
 ## [1.7.0] – 2026-12-01
 

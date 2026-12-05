@@ -30,6 +30,11 @@ const EXCEL_CHECKED = ["grid.area", "grid.allocation"] as const
 const EegExists = 409
 
 export const registerErrorMessage = (e: APIError): {message: string, severity: "error" | "warning", sticky?: boolean} => {
+  // admin-backend since #59: HTTP 502 {code: 502, message} when backend refused the community or could not be reached
+  if (e.status === 502 && e.code === 502) {
+    return {message: e.message, severity: "error"}
+  }
+  // up to admin-backend#59 the same failures came as HTTP 400 with code 501/502 (and 510 for Keycloak) in the body
   switch (e.code) {
     case EegExists:
       return {message: e.message, severity: "error", sticky: true}

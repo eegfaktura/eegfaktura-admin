@@ -2,8 +2,8 @@ import {APIError, EegService} from "./eeg.service";
 import {AuthService} from "./auth.service";
 import {EegRegister, PontonRegister} from "../model/eeg.model";
 
-// admin-backend answers POST /eeg/ponton with HTTP 200 and reports the outcome
-// as {status, message} in the body.
+// admin-backend answers POST /eeg/ponton with {status, message} in the body: up to admin-backend#59 always with
+// HTTP 200, since then with HTTP 400 (MAIL/NONE) or 502 (failure). Both must read the same (any deploy order).
 
 const ponton = {
   tenant: "RC100100", rcNumber: "RC100100",
@@ -55,9 +55,51 @@ describe("EegService.registerPonton", () => {
     mockFetch(500, {code: 500, message: "boom"})
     await expect(service.registerPonton(ponton)).rejects.toBeInstanceOf(APIError)
   })
+
+  it.each([
+    ["old: 200", 200, 400],
+    ["new: 400", 400, 400],
+    ["old: 200", 200, 500],
+    ["new: 502", 502, 502],
+  ])("%s (HTTP %i, body status %i): the same message", async (_, httpStatus, status) => {
+    mockFetch(httpStatus, {status, message: "Ponton-Kommunikation ist MAIL"})
+    const err = await service.registerPonton(ponton).catch(e => e)
+    expect(err).toBeInstanceOf(APIError)
+    expect(err.code).toBe(status)
+    expect(err.message).toBe('Ponton-Kommunikation ist MAIL (Registrierung bei Ponton evtl. bereits erfolgt; ein erneuter Versuch kann "bereits registriert" melden.)')
+  })
+
+  it("403 of the auth middleware keeps the general error", async () => {
+    mockFetch(403, {error: "superuser role required"})
+    const err = await service.registerPonton(ponton).catch(e => e)
+    expect(err).toBeInstanceOf(APIError)
+    expect(err.status).toBe(403)
+    expect(err.message).not.toContain("Ponton")
+  })
 })
 
 describe("EegService.registerEeg", () => {
+  const registered = {code: 201, message: "EEG registriert", accounts: [{email: "a@b.at", status: "failed", message: "Keycloak nicht erreichbar"}]}
+
+  it.each([200, 201])("resolves with the body for HTTP %i (old and new admin-backend, #59)", async (httpStatus) => {
+    mockFetch(httpStatus, registered)
+    await expect(new EegService(authService).registerEeg({} as EegRegister)).resolves.toEqual(registered)
+  })
+
+  it.each([
+    [400, 501, "Creating Tenant failed!"],
+    [400, 502, "Creating Tenant failed! timeout"],
+    [400, 510, "Creating Keycloak User failed!"],
+    [502, 502, "Creating Tenant failed! timeout"],
+  ])("rejects HTTP %i with body code %i and its message", async (httpStatus, code, message) => {
+    mockFetch(httpStatus, {code, message})
+    const err = await new EegService(authService).registerEeg({} as EegRegister).catch(e => e)
+    expect(err).toBeInstanceOf(APIError)
+    expect(err.status).toBe(httpStatus)
+    expect(err.code).toBe(code)
+    expect(err.message).toBe(message)
+  })
+
   it("rejects with the admin-backend's code and message for an EEG that exists (261015-ca1)", async () => {
     const message = "EEG ist bereits registriert (Tenant RC100100, RC-Nummer RC100100). Es wurde nichts geändert; fehlende Logins oder Ponton über „EEG Accounts“ bzw. „Ponton Verbindung“ ergänzen."
     mockFetch(409, {code: 409, message})
