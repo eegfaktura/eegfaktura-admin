@@ -3,8 +3,7 @@ import {readFileSync} from "fs";
 import {resolve} from "path";
 import {act, fireEvent, render, screen, waitFor} from "@testing-library/react";
 import {Provider} from "react-redux";
-import {combineReducers, configureStore} from "@reduxjs/toolkit";
-import eegStateSlice from "../../redux/features/eegStateSlice";
+import {makeStore} from "../../redux/store";
 import RegistrationProvider, {RegistrationContext} from "../../hooks/RegistrationContext";
 import ExcelUploader from "./ExcelUploader";
 import {fileWith} from "../../testUtils";
@@ -27,9 +26,8 @@ const Probe = () => {
 }
 
 const mount = () => {
-  const store = configureStore({reducer: combineReducers({eegStateSlice})})
   const {container} = render(
-    <Provider store={store}>
+    <Provider store={makeStore()}>
       <RegistrationProvider>
         <Probe/>
       </RegistrationProvider>
