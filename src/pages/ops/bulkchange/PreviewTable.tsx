@@ -4,7 +4,7 @@ import {
   Tooltip, Typography
 } from "@mui/material";
 import {ErrorOutline, ExpandMore, WarningAmberOutlined} from "@mui/icons-material";
-import {DataGrid, deDE, GridColDef} from "@mui/x-data-grid";
+import {DataGrid, GridColDef} from "@mui/x-data-grid";
 import {BulkField, BulkPreview, BulkRow, rowKey} from "../../../services/bulkchange.service";
 import {CLASS_LABELS, codeText, ERROR_TEXTS, HINT_TEXTS, RUN_HINT_TEXTS} from "./texts";
 import {num} from "../format";
@@ -47,7 +47,6 @@ const RowChips: FC<{ row: BulkRow }> = ({row}) => (
   </Box>
 );
 
-const localeText = deDE.components.MuiDataGrid.defaultProps.localeText;
 const autoRowHeight = () => "auto" as const;
 
 const columnsFor = (field: BulkField): GridColDef<BulkRow>[] => [
@@ -68,7 +67,7 @@ export const RowsTable: FC<{ field: BulkField, rows: BulkRow[] }> = ({field, row
   return (
     <Box sx={{height: "min(520px, 60vh)", width: "100%", backgroundColor: "white"}}>
       <DataGrid rows={rows} columns={columns} getRowId={rowKey} density="compact" disableRowSelectionOnClick
-                disableColumnFilter localeText={localeText} getRowHeight={autoRowHeight}
+                disableColumnFilter getRowHeight={autoRowHeight}
                 sx={{"& .MuiDataGrid-cell": {py: 0.75}}}
                 initialState={{pagination: {paginationModel: {pageSize: 100}}}} pageSizeOptions={[25, 100]}/>
     </Box>

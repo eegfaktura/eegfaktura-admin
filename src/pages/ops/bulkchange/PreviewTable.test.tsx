@@ -1,5 +1,7 @@
 import React from "react";
 import {fireEvent, render, screen, within} from "@testing-library/react";
+import {ThemeProvider} from "@mui/material";
+import {theme} from "../../../theme";
 import PreviewTable, {countsLine, presentCodes, RowsTable} from "./PreviewTable";
 import {BulkPreview, normPreview} from "../../../services/bulkchange.service";
 import previewResponse from "../../../services/__fixtures__/bulkchange/preview.response.json";
@@ -46,8 +48,8 @@ describe("PreviewTable", () => {
 });
 
 describe("RowsTable", () => {
-  it("speaks German and offers no column filter", () => {
-    render(<RowsTable field="MANDATE_REFERENCE" rows={[]}/>);
+  it("speaks German (texts of the app theme) and offers no column filter", () => {
+    render(<ThemeProvider theme={theme}><RowsTable field="MANDATE_REFERENCE" rows={[]}/></ThemeProvider>);
     expect(screen.getByText("Keine Einträge")).toBeInTheDocument();
     expect(screen.getByText("Zeilen pro Seite:")).toBeInTheDocument();
     // the header buttons only show on hover

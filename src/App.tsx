@@ -3,9 +3,8 @@ import MainLayout from "./components/layout/MainLayout";
 import { routes } from "./routes";
 import {BrowserRouter, Navigate, Route, Routes} from "react-router-dom";
 import {hasAuthParams, useAuth} from "react-oidc-context";
-import {createTheme, ThemeOptions, ThemeProvider} from "@mui/material";
-import {deDE} from "@mui/material/locale";
-import {deDE as dataGridDeDE} from "@mui/x-data-grid";
+import {ThemeProvider} from "@mui/material";
+import {theme} from "./theme";
 import {LocalizationProvider} from "@mui/x-date-pickers";
 import {deDE as datePickersDeDE} from "@mui/x-date-pickers/locales";
 import {AdapterMoment} from "@mui/x-date-pickers/AdapterMoment";
@@ -21,25 +20,6 @@ export const IDENTITY_CONFIG = {
 
 export const METADATA_OIDC = {
 };
-
-const themeOptions: ThemeOptions = {
-  palette: {
-    primary: {
-      main: '#2B6860',
-      light: '#88dcb6',
-      contrastText: '#fff',
-    },
-    secondary: {
-      main: '#dc631e',
-    },
-    background: {
-      default: '#EAE7D9',
-      paper: '#f9f7ec',
-    },
-  },
-};
-// German texts of the MUI components and of the DataGrid (pagination, filter, column menu)
-const theme = createTheme(themeOptions, deDE, dataGridDeDE)
 
 function App() {
   const auth = useAuth()
