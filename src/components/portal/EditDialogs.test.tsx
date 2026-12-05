@@ -41,7 +41,7 @@ describe("MeterEditDialog", () => {
     vi.useFakeTimers()
     const first = deferred()
     const calls: string[] = []
-    render(<MeterEditDialog/>)
+    render(<LocalizationProvider dateAdapter={AdapterMoment}><MeterEditDialog/></LocalizationProvider>)
     act(() => openMeterDialog(row, "processState", () => { calls.push("1"); return first.promise }))
 
     await act(async () => {
@@ -50,10 +50,12 @@ describe("MeterEditDialog", () => {
     })
     expect(calls).toEqual(["1"])
 
-    // cancelled while pending, another row opened: the first save's result must not close it
-    act(() => openMeterDialog({...row, meteringPoint: "AT0002"}, "processState", () => Promise.resolve()))
+    // cancelled while pending, another row opened (for a date, so the title tells the rows apart): the first save's
+    // result must not close it
+    act(() => openMeterDialog({...row, meteringPoint: "AT0002", activeSince: Date.UTC(2026, 0, 15)}, "activeSince", () => Promise.resolve()))
+    expect(screen.getByText("Aktiv seit ändern")).toBeInTheDocument()
     await act(async () => { first.resolve(); await vi.advanceTimersByTimeAsync(1000) })
-    expect(screen.getByText("Prozessstatus ändern")).toBeInTheDocument()
+    expect(screen.getByText("Aktiv seit ändern")).toBeInTheDocument()
   })
 
   it("stays open and shows the error when the save fails", async () => {
