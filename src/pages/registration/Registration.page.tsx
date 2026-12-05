@@ -110,7 +110,7 @@ const RegistrationPage: FC = () => {
     // formMethods.reset(eeg);
   };
 
-  const onSubmit = (data: EegRegister) => {
+  const onSubmit = async (data: EegRegister) => {
     // the selects are checked only on the first step; another Excel row chosen on a later step can still lack a value.
     // Not sent: admin-backend would reject it and the error path would move on to the next row (AD-CQ-2).
     if (data.grid.area === "" || data.grid.allocation === "") {
@@ -119,27 +119,26 @@ const RegistrationPage: FC = () => {
       setActiveStep(0)
       return
     }
-    // inside the chain, so that a failing trim ends in the .catch below
-    Promise.resolve().then(() => Api.eegService.registerEeg(trimEegRegisterData(data)))
-      .then(r => {
-        const results = r?.accounts ?? []
-        const failed = results.some(a => a.status === "failed")
-        setMessage({
-          message: ["EEG wurde angelegt.", accountSummary(results)].filter(Boolean).join(" "),
-          severity: failed ? "warning" : "success",
-          sticky: failed,
-        })
-        setOpen(true)
+    try {
+      const r = await Api.eegService.registerEeg(trimEegRegisterData(data))
+      const results = r?.accounts ?? []
+      const failed = results.some(a => a.status === "failed")
+      setMessage({
+        message: ["EEG wurde angelegt.", accountSummary(results)].filter(Boolean).join(" "),
+        severity: failed ? "warning" : "success",
+        sticky: failed,
+      })
+      setOpen(true)
+      handleReset()
+    } catch (err) {
+      const e = err as APIError
+      console.error("ERROR-Request: ", e, "Code: ", e.code)
+      setMessage(registerErrorMessage(e))
+      setOpen(true)
+      if (e.code !== EegExists) {
         handleReset()
-      })
-      .catch((e: APIError) => {
-        console.error("ERROR-Request: ", e, "Code: ", e.code)
-        setMessage(registerErrorMessage(e))
-        setOpen(true)
-        if (e.code !== EegExists) {
-          handleReset()
-        }
-      })
+      }
+    }
   };
 
   const trimEegRegisterData = (data: EegRegister): EegRegister => {
