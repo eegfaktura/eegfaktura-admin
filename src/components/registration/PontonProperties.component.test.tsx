@@ -4,7 +4,6 @@ import userEvent from "@testing-library/user-event";
 import {Provider} from "react-redux";
 import {combineReducers, configureStore} from "@reduxjs/toolkit";
 import {FormProvider, useForm} from "react-hook-form";
-import appStateSlice from "../../redux/features/appStateSlice";
 import eegStateSlice, {setOperators} from "../../redux/features/eegStateSlice";
 import PontonPropertiesComponent from "./PontonProperties.component";
 
@@ -15,7 +14,7 @@ import PontonPropertiesComponent from "./PontonProperties.component";
 // required-Fehler "Netzbetreiber-Name fehlt" bleibt sichtbar stehen.
 
 const makeStore = () => {
-  const store = configureStore({reducer: combineReducers({appStateSlice, eegStateSlice})});
+  const store = configureStore({reducer: combineReducers({eegStateSlice})});
   store.dispatch(setOperators([{id: "AT003000", name: "Netz Oberösterreich GmbH"}]));
   return store;
 };

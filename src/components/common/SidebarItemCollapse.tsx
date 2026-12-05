@@ -4,8 +4,7 @@ import { RouteType } from "../../routes/config";
 import ExpandLessOutlinedIcon from '@mui/icons-material/ExpandLessOutlined';
 import ExpandMoreOutlinedIcon from '@mui/icons-material/ExpandMoreOutlined';
 import SidebarItem from "./SidebarItem";
-import { useSelector } from "react-redux";
-import { RootState } from "../../redux/store";
+import { useMatch } from "react-router";
 
 type Props = {
   item: RouteType;
@@ -14,13 +13,14 @@ type Props = {
 const SidebarItemCollapse = ({ item }: Props) => {
   const [open, setOpen] = useState(false);
 
-  const { appState } = useSelector((state: RootState) => state.appStateSlice);
+  // a page of this group is open
+  const inGroup = useMatch({path: item.path ?? "", end: false}) !== null;
 
   useEffect(() => {
-    if (appState.includes(item.state)) {
+    if (inGroup) {
       setOpen(true);
     }
-  }, [appState, item]);
+  }, [inGroup]);
 
   return (
     item.sidebarProps ? (

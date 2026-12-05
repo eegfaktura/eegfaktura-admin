@@ -66,6 +66,16 @@ test('opens the portal on the start address, marked in the menu', async () => {
   expect(screen.getByRole("link", {name: "Energiedaten löschen"})).not.toHaveAttribute("aria-current");
 });
 
+test('opens the menu group of a registration page and marks the page', async () => {
+  window.history.pushState({}, "", "/registration/accounts");
+  stubEegService({getEeg: async () => [], getOperators: async () => []});
+  setAuth(true, ["superuser"]);
+  renderApp();
+  expect(await screen.findByRole("link", {name: "EEG Accounts"})).toHaveAttribute("aria-current", "page");
+  expect(screen.getByRole("link", {name: "EEG registrieren"})).not.toHaveAttribute("aria-current");
+  expect(screen.getByRole("link", {name: "Gemeinschaften"})).not.toHaveAttribute("aria-current");
+});
+
 test('shows the group "Betrieb" in the menu', () => {
   setAuth(true, ["superuser"]);
   renderApp();
