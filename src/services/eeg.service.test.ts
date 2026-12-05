@@ -138,3 +138,20 @@ describe("addAccount (platform#166)", () => {
     expect(r.email).toBe("a@test.local")
   })
 })
+
+// a success status other than 200 has no body (admin 261205-mm5): an empty list, not undefined
+describe("EegService lists", () => {
+  const service = new EegService(authService)
+
+  it("returns the list of a 200 answer", async () => {
+    answer(200, [{id: "AT003000", name: "Netz"}])
+    await expect(service.getOperators()).resolves.toEqual([{id: "AT003000", name: "Netz"}])
+  })
+
+  it("returns an empty list for an answer without a body", async () => {
+    answer(204, undefined)
+    await expect(service.getOperators()).resolves.toEqual([])
+    await expect(service.getEeg()).resolves.toEqual([])
+    await expect(service.getParticipants("RC100100")).resolves.toEqual([])
+  })
+})

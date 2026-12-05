@@ -22,6 +22,8 @@ this changelog highlights the changes relevant for overview and operations.
   (CQ 261205-mm3-15) instead of an empty selection without a reason.
 - **The registration form is empty again after a registration** (admin 261205-mm4): after a successful registration, and after
   any error except „EEG exists“, the form of a community that was typed by hand kept all values including the passwords.
+- **An answer without a body no longer breaks the lists** (admin 261205-mm5): a success status other than 200 (e.g. 204 for
+  the grid operators) gave `undefined`, and the Excel import of the registration then failed; the lists are empty then.
 
 ### Changed
 - **Code quality, full review of December** (CQ 261205-mm3-1, -2, -4 to -7, -10 to -14, -16 to -22): no behaviour

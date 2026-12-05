@@ -145,8 +145,8 @@ export class EegService {
     }
     return data;
   }
-  // The body of a 200 answer; any other success status has none.
-  private async getJson<T>(path: string): Promise<T> {
+  // The body of a 200 answer; any other success status (204...) has none: undefined.
+  private async getJson<T>(path: string): Promise<T | undefined> {
     return await fetch(`${ADMIN_API_SERVER}${path}`, {
       method: 'GET',
       headers: await this.withSecureHeaders({}),
@@ -158,14 +158,14 @@ export class EegService {
   }
 
   async getEeg(): Promise<EegMember[]> {
-    return this.getJson("/vfeeg/eeg")
+    return (await this.getJson<EegMember[]>("/vfeeg/eeg")) ?? []
   }
 
   async getParticipants(tenant: string): Promise<EegParticipant[]> {
-    return this.getJson(`/vfeeg/participants?tenant=${encodeURIComponent(tenant)}`)
+    return (await this.getJson<EegParticipant[]>(`/vfeeg/participants?tenant=${encodeURIComponent(tenant)}`)) ?? []
   }
 
   async getOperators(): Promise<GridOperator[]> {
-    return this.getJson("/vfeeg/operators")
+    return (await this.getJson<GridOperator[]>("/vfeeg/operators")) ?? []
   }
 }
