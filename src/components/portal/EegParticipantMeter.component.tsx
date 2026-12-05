@@ -65,7 +65,6 @@ const ProcessStateEditor: FC<{params: GridRenderCellParams<Metering, string>, up
   });
 
   return (
-    // <CellEditInputElement1 params={params} onUpdate={onUpdate} reset={reset} formState={formState}>
     <CellEditInputElement1 params={params} onStartEdit={(row) => {
       editDialog (
       <div>
@@ -177,7 +176,6 @@ const EegParticipantMeterComponent: FC = () => {
             },
           }}
           pageSizeOptions={[5]}
-          // disableRowSelectionOnClick
           rowHeight={35}
           getRowId={(row) => row.meteringPoint}
         />

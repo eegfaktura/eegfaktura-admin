@@ -217,9 +217,6 @@ const RegistrationPage: FC = () => {
               </Step>
             ))}
           </Stepper>
-          {/*{Object.values(formMethods.formState.errors).map((e, i) => (*/}
-          {/*  <div>{e.message}</div>*/}
-          {/*))}*/}
           {renderStep(activeStep)}
         </div>
         <div style={{flex: "0 1 40px", paddingBottom: "10px"}}>
@@ -234,9 +231,6 @@ const RegistrationPage: FC = () => {
             </Button>
             {isExcelLoaded && (
               <Box sx={{display:'flex', flexDirection:'row', gap:'24px', paddingRight:'20px'}}>
-                {/*<IconButton onClick={() => removeExcel()}>*/}
-                {/*  <DeleteOutline/>*/}
-                {/*</IconButton>*/}
                 <Box sx={{flex: '0 0 auto'}}>
                   <Typography fontSize={"0.8em"}>
                     Datei: {excelFile}

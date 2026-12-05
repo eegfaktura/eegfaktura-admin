@@ -46,7 +46,6 @@ const FormInputComponent: FC<FormInputComponentProps> = ({control, rules, label,
           </>
         )}
       />
-      {/*{!error && <div className={"error-line"}>{error.message}</div>}*/}
     </FormControl>
   )
 }

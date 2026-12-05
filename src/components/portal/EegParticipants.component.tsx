@@ -35,7 +35,6 @@ const EegParticipantItem: FC = () => {
   }
 
   const onUpdateParticipant = (participant: EegParticipant) => {
-    // updateMeter(meter)
     const processData = {
       tenant: participant.tenant!,
       participantId: participant.id,
@@ -67,11 +66,6 @@ const EegParticipantItem: FC = () => {
       sortable: false,
       valueFormatter: params => businessRoleLabel(params?.value),
       flex: 1.5,
-      // renderCell: (params: GridRenderCellParams<EegParticipant, string>) =>
-      //   <BusinessCellEditor
-      //     params={params}
-      //     label="Business Role" header="Update Business Role" proto="BUSINESSROLE" propertyName="businessRole"
-      //     updateParticipant={onUpdateParticipant}/>
     },
     {
       field: 'actions',
@@ -123,8 +117,6 @@ const EegParticipantItem: FC = () => {
         }}
         pageSizeOptions={[5]}
         rowHeight={35}
-        // disableRowSelectionOnClick
-        // onRowClick={onSelectRow}
         onRowSelectionModelChange={onRowSelectionChanged}
         sx={{
           boxShadow: 2,
@@ -146,11 +138,9 @@ const EegParticipantItem: FC = () => {
 
 export const EegParticipantsComponent: FC = () => {
   return (
-    // <DialogProvider>
     <>
       <EegParticipantItem />
       <EegParticipantMeterComponent />
     </>
-    // </DialogProvider>
   )
 }

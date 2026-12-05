@@ -17,7 +17,6 @@ const Search = styled('div')(({ theme }) => ({
     marginLeft: theme.spacing(1),
     width: 'auto',
   },
-  // flexGrow: 1,
 }));
 
 const SearchIconWrapper = styled('div')(({ theme }) => ({
@@ -39,9 +38,6 @@ const StyledInputBase = styled(InputBase)(({ theme }) => ({
     paddingLeft: `calc(1em + ${theme.spacing(4)})`,
     transition: theme.transitions.create('width'),
     width: '100%',
-    // [theme.breakpoints.up('md')]: {
-    //   width: '20ch',
-    // },
   },
 }));
 

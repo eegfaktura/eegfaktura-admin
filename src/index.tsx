@@ -59,7 +59,6 @@ fetch(globalConfigUrl)
             <CssBaseline/>
             <App/>
           </OidcProvider>
-          {/*</AuthProvider>*/}
         </Provider>
       </React.StrictMode>
     );

@@ -33,19 +33,6 @@ export function IbanInputForm<T extends object>(props : FormIbanComponentProps<T
       ...Array(4).fill(/\d/),
       ' ',
       ...Array(4).fill(/\d/),
-      // ],
-      // preprocessors: [
-      //   ({elementState, data}, actionType) => {
-      //     const {value, selection} = elementState;
-      //
-      //     return {
-      //       elementState: {
-      //         selection,
-      //         value,
-      //       },
-      //       data
-      //     };
-      //   },
     ]
   }
 
@@ -86,7 +73,6 @@ export function IbanInputForm<T extends object>(props : FormIbanComponentProps<T
           </>
         )}
       />
-      {/*{!error && <div className={"error-line"}>{error.message}</div>}*/}
     </FormControl>
     )
 }

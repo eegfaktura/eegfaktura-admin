@@ -32,7 +32,6 @@ const CommonEegPropertiesComponent: FC = () => {
 
   return (
     <Box className={"flex-col-mgap"} style={{padding: "16px"}} bgcolor={"background.paper"}>
-      {/*<CorePageTemplate>*/}
       <Box sx={{display: "flex", justifyContent: "space-between", flexDirection: "row", alignItems: "center"}}>
         <Typography variant="h5" component="h1">Allgemeine Einstellungen Erneuerbarer Energie Gemeinschaften</Typography>
         <ExcelUploader onLoad={(f: string,  d: Record<string, any>[]) => {
