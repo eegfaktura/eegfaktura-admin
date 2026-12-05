@@ -1,5 +1,5 @@
 import {BankClass, BankRow, BulkCommunity} from "../../../services/bulkchange.service";
-import {csvCell} from "../bulkchange/csv";
+import {csvText} from "../bulkchange/csv";
 import {num} from "../bulkchange/PreviewTable";
 import type {ErrorTexts} from "../bulkchange/texts";
 
@@ -54,7 +54,7 @@ export function followUpCsv(rows: BankRow[]): string {
   const header = ["Mitgliedsnummer", "Mitglied", "Zählpunkt-Name", "Gemeinschaft", "Grund"];
   const lines = rows.filter(r => r.class === "NO_ACCOUNT" || r.class === "NOT_MATCHABLE")
     .map(r => [r.participantNumber, r.name, r.meterName, communityText(r.community), resultText(r)]);
-  return "﻿" + [header, ...lines].map(l => l.map(csvCell).join(";")).join("\r\n") + "\r\n";
+  return csvText([header, ...lines]);
 }
 
 export const followUpFileName = (tenant: string, date: string) => `bankdaten-${tenant}-nachfragen-${date}.csv`;

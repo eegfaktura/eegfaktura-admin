@@ -68,7 +68,7 @@ describe("bank data texts", () => {
 describe("bank data CSV", () => {
   it("lists only 'kein Konto' and 'nicht zuordenbar', without IBANs", () => {
     const csv = followUpCsv(rows);
-    expect(csv.startsWith("﻿Mitgliedsnummer;Mitglied;Zählpunkt-Name;Gemeinschaft;Grund\r\n")).toBe(true);
+    expect(csv.startsWith("\uFEFFMitgliedsnummer;Mitglied;Zählpunkt-Name;Gemeinschaft;Grund\r\n")).toBe(true);
     const lines = csv.trim().split("\r\n").slice(1);
     expect(lines.map(l => l.split(";")[0])).toEqual(["02", "03"]);
     expect(csv).not.toMatch(/AT\d\d|…/);
