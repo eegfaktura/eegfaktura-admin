@@ -3,11 +3,9 @@ import {Metering} from "../../model/eeg.model";
 import {
   Box,
   FormControl, FormControlLabel, FormLabel,
-  IconButton,
   Radio,
   RadioGroup
 } from "@mui/material";
-import { ModeEditRounded } from '@mui/icons-material';
 
 import {DataGrid, GridColDef, GridRenderCellParams, useGridApiRef} from "@mui/x-data-grid";
 import {DatePicker} from "@mui/x-date-pickers";
@@ -16,23 +14,10 @@ import {Controller, useForm} from "react-hook-form";
 import {Api} from "../../services/eeg.service";
 import {AdminUpdateData} from "../../model/admin.model";
 import {CellEditDialog, editDialog} from "./CellEdit.dialog";
-import {GridRowModel} from "@mui/x-data-grid/models/gridRows";
 import {useParticipantContext} from "./context/participant.context";
+import {CellEditElement} from "./editor/CellEdit.element";
 import {DateCellEditor, dayToEpochMs, formatDay, rejectInvalidDate} from "./editor/DateCell.editor";
 import {processStateLabel} from "../../model/displayLabels";
-
-const CellEditInputElement1:FC<{params: GridRenderCellParams<Metering, string>, onStartEdit: (row: GridRowModel<Metering>) => void}> = ({params, onStartEdit}) => {
-  return (
-    <>
-      <Box sx={{ display: 'flex', alignItems: 'center', width: '100%' }}>
-        <div style={{ width: "100%"}}>{params.formattedValue}</div>
-        <IconButton color="primary" sx={{ fontSize: "6px" }} aria-label={`${params.colDef.headerName ?? params.field} bearbeiten`} onClick={() => onStartEdit(params.row)}>
-          <ModeEditRounded sx={{fontSize: "18px"}}/>
-        </IconButton>
-      </Box>
-    </>
-  );
-}
 
 const ProcessStateEditor: FC<{params: GridRenderCellParams<Metering, string>, updateMeter: (meter: Metering) => void}> = ({params, updateMeter}) => {
 
@@ -65,7 +50,7 @@ const ProcessStateEditor: FC<{params: GridRenderCellParams<Metering, string>, up
   });
 
   return (
-    <CellEditInputElement1 params={params} onStartEdit={(row) => {
+    <CellEditElement params={params} onStartEdit={(row) => {
       editDialog (
       <div>
         <FormControl>
