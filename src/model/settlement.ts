@@ -1,4 +1,5 @@
 import {EegMember} from "./eeg.model";
+import {labelOrValue} from "./displayLabels";
 
 type SettlementInterval = EegMember["settlementInterval"]
 
@@ -11,7 +12,4 @@ const SETTLEMENT_LABELS: Record<SettlementInterval, string> = {
 }
 
 // Unknown or missing values are shown as they are.
-export const settlementLabel = (interval?: string) =>
-  interval && Object.prototype.hasOwnProperty.call(SETTLEMENT_LABELS, interval)
-    ? SETTLEMENT_LABELS[interval as SettlementInterval]
-    : interval
+export const settlementLabel = labelOrValue(SETTLEMENT_LABELS)

@@ -1,28 +1,18 @@
 import React from "react";
 import {act, render, screen, waitFor} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import {CellEditDialog, editDialog, resetCellEditDialog} from "./CellEdit.dialog";
-import {openParticipantDialog, ParticipantCellEditDialog, resetParticipantDialog} from "./editor/Participant.editor";
+import {CellEditDialog, editDialog} from "./CellEdit.dialog";
+import {openParticipantDialog, ParticipantCellEditDialog} from "./editor/Participant.editor";
 import {EegParticipant} from "../../model/eeg.model";
 import {CellEditElement} from "./editor/CellEdit.element";
 import {GridRenderCellParams} from "@mui/x-data-grid";
+import {deferred} from "../../testUtils";
 
 // A failed master-data save must stay visible (admin 261005-ca1): the edit dialogs close
 // only after the save went through and show the error otherwise.
 
-// The dialog stores are module singletons: every test starts with closed dialogs, so a dialog left open
-// does not show up in the next render.
-beforeEach(() => {
-  resetCellEditDialog()
-  resetParticipantDialog()
-})
+// The dialog stores are module singletons: setupTests.ts resets them, so every test starts with closed dialogs.
 afterEach(() => vi.useRealTimers())
-
-const deferred = () => {
-  let resolve: () => void = () => {}
-  const promise = new Promise<void>(r => { resolve = r })
-  return {promise, resolve}
-}
 
 describe("CellEditDialog", () => {
   it("closes only after the save went through", async () => {

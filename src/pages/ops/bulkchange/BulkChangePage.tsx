@@ -7,7 +7,8 @@ import RuleFormStep, {TariffStatus} from "./RuleFormStep";
 import PreviewTable, {Filter} from "./PreviewTable";
 import ApplyResult from "./ApplyResult";
 import ApplyStep from "./ApplyStep";
-import {buildRule, formProblems, initialForm, RuleForm, todayIso, valueKind} from "./rule";
+import {buildRule, formProblems, initialForm, RuleForm, valueKind} from "./rule";
+import {todayIso} from "../format";
 import {BulkOperation, describeError, ErrorView} from "./texts";
 import {csvFileName, downloadCsv, previewCsv} from "./csv";
 
@@ -156,15 +157,19 @@ const BulkChangePage: FC<{ service?: BulkChangeService }> = ({service = Api.bulk
         )}
 
         {preview && (
-          <section>
-            <Divider sx={{mb: 2}}/>
-            <Typography variant="h6" component="h2" gutterBottom>3 Vorschau</Typography>
-            <PreviewTable field={preview.rule.field} preview={preview.data} onDownload={download}/>
-            <Typography variant="h6" component="h2" sx={{mt: 3}} gutterBottom>4 Anwenden</Typography>
-            <ApplyStep community={preview.community} rule={preview.rule} tariffs={tariffs} changedCount={changedCount}
-                       checked={checked} onCheck={setChecked} busy={busy !== null} applying={busy === "apply"} onApply={runApply}
-                       error={error?.op === "apply" ? error.view : null}/>
-          </section>
+          <>
+            <section>
+              <Divider sx={{mb: 2}}/>
+              <Typography variant="h6" component="h2" gutterBottom>3 Vorschau</Typography>
+              <PreviewTable field={preview.rule.field} preview={preview.data} onDownload={download}/>
+            </section>
+            <section>
+              <Typography variant="h6" component="h2" gutterBottom>4 Anwenden</Typography>
+              <ApplyStep community={preview.community} rule={preview.rule} tariffs={tariffs} changedCount={changedCount}
+                         checked={checked} onCheck={setChecked} busy={busy !== null} applying={busy === "apply"} onApply={runApply}
+                         error={error?.op === "apply" ? error.view : null}/>
+            </section>
+          </>
         )}
 
         {result && (

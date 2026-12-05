@@ -3,6 +3,7 @@ import {BulkField, BulkFileValue} from "../../../services/bulkchange.service";
 import {readWorkbook} from "../../../components/common/readWorkbook";
 import {MAX_FILE_VALUES} from "./rule";
 import {FIELD_LABELS} from "./texts";
+import {num} from "../format";
 
 // "Wert aus Datei" (konzept-massenaenderungen.md, Teil 2): the support fills in the template
 // public/vorlage-massenaenderung.xlsx (columns Mitgliedsnummer, Name, Mandatsreferenz, Mandatsdatum) and loads it.
@@ -11,12 +12,9 @@ import {FIELD_LABELS} from "./texts";
 // The template's download path (served from public/).
 export const TEMPLATE_URL = `${import.meta.env.BASE_URL}vorlage-massenaenderung.xlsx`;
 
-// The column headers the page looks for, compared trimmed and without case.
+// The column headers the page looks for, compared trimmed and without case: the member number and the field's
+// label (FIELD_LABELS).
 export const NUMBER_HEADER = "Mitgliedsnummer";
-export const VALUE_HEADERS: Partial<Record<BulkField, string>> = {
-  MANDATE_REFERENCE: "Mandatsreferenz",
-  MANDATE_DATE: "Mandatsdatum",
-};
 
 // backend refuses a member number or value over 100 characters (bulkMaxFileText).
 const MAX_TEXT = 100;
@@ -42,7 +40,7 @@ function cellText(cell: XLSX.CellObject | undefined, date1904: boolean): string 
 }
 
 // More rows than read: the file is refused (rows below the cap must not drop out silently).
-export const TOO_MANY_ROWS = `Die Datei hat mehr als ${MAX_ROWS.toLocaleString("de-AT")} Zeilen. Bitte aufteilen.`;
+export const TOO_MANY_ROWS = `Die Datei hat mehr als ${num(MAX_ROWS)} Zeilen. Bitte aufteilen.`;
 
 // The first sheet as text cells, rows and columns from A1 (index + 1 = Excel row number); one row more than the
 // cap, so that templateValues sees a file that is too long.
@@ -98,7 +96,7 @@ const isHeader = (cell: string, header: string) => cell.toLowerCase() === header
 // row with a cell "Mitgliedsnummer". Empty values are left out (the member stays unchanged); duplicates are sent as
 // they are — backend decides (one value counts, different values are F8) — and counted for the summary.
 export function templateValues(rows: string[][], field: BulkField): FileValues {
-  const valueHeader = VALUE_HEADERS[field] ?? FIELD_LABELS[field];
+  const valueHeader = FIELD_LABELS[field];
   if (rows.length > MAX_ROWS && rows[MAX_ROWS].some(c => c !== "")) return {problem: TOO_MANY_ROWS};
   const header = rows.findIndex(r => r.some(c => isHeader(c, NUMBER_HEADER)));
   if (header < 0) {

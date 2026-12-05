@@ -1,4 +1,5 @@
 import {AuthService} from "./auth.service";
+import {answer} from "../testUtils";
 import {applyItems, BulkChangeError, BulkChangeService, BulkPreview} from "./bulkchange.service";
 import {buildRule, initialForm} from "../pages/ops/bulkchange/rule";
 import communities from "./__fixtures__/bulkchange/communities.response.json";
@@ -18,17 +19,6 @@ import applyFileResponse from "./__fixtures__/bulkchange/apply.file.response.jso
 // the page builds exactly these request bodies and reads these answers.
 
 const authService = {getToken: async () => "token"} as unknown as AuthService;
-
-const answer = (status: number, body: unknown) => {
-  const fetchMock = vi.fn().mockResolvedValue({
-    ok: status >= 200 && status < 300,
-    status,
-    json: async () => body,
-    text: async () => (body === undefined ? "" : JSON.stringify(body)),
-  });
-  vi.stubGlobal("fetch", fetchMock);
-  return fetchMock;
-};
 
 // The rule of the fixtures: mandate reference ← "Lastschrift-" + member number, only where empty.
 const fixtureForm = {...initialForm("MANDATE_REFERENCE"), action: "COPY" as const, prefix: "Lastschrift-", condition: "EMPTY" as const};

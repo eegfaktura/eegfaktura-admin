@@ -3,7 +3,7 @@ import {render, screen} from '@testing-library/react';
 import {Provider} from "react-redux";
 import {makeStore} from "./redux/store";
 import App from './App';
-import {Api, EegService} from "./services/eeg.service";
+import {stubEegService} from "./testUtils";
 
 // Smoke test of the app shell: sign-in redirect, the page for accounts without the role
 // `superuser`, and the portal layout with the sidebar. Keycloak (react-oidc-context) is mocked.
@@ -32,13 +32,9 @@ const setAuth = (isAuthenticated: boolean, roles: string[] = []) => {
 const renderApp = () => render(<Provider store={makeStore()}><App/></Provider>);
 
 // the portal (start page) loads the communities
-const service = Api.eegService;
 beforeEach(() => {
   window.history.pushState({}, "", "/");
-  Api.eegService = {getEeg: async () => []} as unknown as EegService;
-});
-afterEach(() => {
-  Api.eegService = service;
+  stubEegService({getEeg: async () => []});
 });
 
 test('redirects to the sign-in when not authenticated', () => {

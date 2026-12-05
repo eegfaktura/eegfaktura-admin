@@ -8,6 +8,21 @@ this changelog highlights the changes relevant for overview and operations.
 
 ## [Unreleased]
 
+### Changed
+- **Code quality, December review** (CQ 261205-mm1-1, -4, -6 to -15): bulk change and „Abgleich von RC000000“ share
+  one error description (each with its own words, unchanged) and one CSV writer; `num`/`todayIso` in
+  `src/pages/ops/format.ts`; the DataGrid takes its German texts only from the theme (`src/theme.ts`); unused service
+  helpers, a duplicated label table and state copy removed. The selects of the registration form are now linked to
+  their labels (screen readers name them). Tests: shared helpers in `src/testUtils.ts`, zustand stores reset in
+  `setupTests.ts`, queries by role instead of MUI classes; every error text of both pages pinned word for word. No
+  text or behaviour visible to users changes otherwise.
+- **Registration and Ponton read admin-backend's real HTTP status** (eegfaktura-admin-backend#59, CQ admin-backend
+  261205-mm2-3/-6): registration succeeds with 200 or 201 and shows the per-login summary also for a login that
+  failed (formerly code 510); a refused registration (new HTTP 502, old 400 with code 501/502) shows the
+  admin-backend's message as an error (the old 400/502 was a warning); Ponton shows the same message for an outcome
+  in an HTTP 200 body (old) or as HTTP 400/502 (new). Works with the admin-backend before and after #59. Deploy order:
+  this admin first, then admin-backend#59 (an older admin loses the login summary and the Ponton messages with #59).
+
 ## [1.7.0] – 2026-12-01
 
 ### Added

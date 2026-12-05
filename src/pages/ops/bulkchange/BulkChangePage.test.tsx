@@ -81,7 +81,7 @@ describe("BulkChangePage", () => {
     const service = makeService();
     service.communities.mockRejectedValue(new BulkChangeError(403, 0, ""));
     render(<BulkChangePage service={service as unknown as BulkChangeService}/>);
-    expect(await screen.findByText(/superuser/, {selector: ".MuiAlert-message"})).toBeInTheDocument();
+    expect(await screen.findByText(/superuser/)).toBeInTheDocument();
     service.communities.mockResolvedValue(communities);
     fireEvent.click(screen.getByRole("button", {name: "Neu laden"}));
     await waitFor(() => expect(screen.getByLabelText(/Gemeinschaft \(Name/)).toBeInTheDocument());
@@ -176,7 +176,7 @@ describe("BulkChangePage flows", {timeout: 15000}, () => {
     await toPreview(service);
     fireEvent.click(checkbox());
     fireEvent.click(applyButton());
-    expect(within(step("3 Vorschau")).getByRole("progressbar", {name: "Anwenden läuft"})).toBeInTheDocument();
+    expect(within(step("4 Anwenden")).getByRole("progressbar", {name: "Anwenden läuft"})).toBeInTheDocument();
     expect(applyButton()).toBeDisabled();
   });
 
@@ -197,7 +197,7 @@ describe("BulkChangePage flows", {timeout: 15000}, () => {
 
   it("step 4 names community and rule before the apply button", async () => {
     await toPreview(makeService());
-    expect(within(step("3 Vorschau")).getByText("Gemeinschaft: EEG Massenänderung · Tenant TE000441 (RC RC100441) — "
+    expect(within(step("4 Anwenden")).getByText("Gemeinschaft: EEG Massenänderung · Tenant TE000441 (RC RC100441) — "
       + "Mandatsreferenz: aus Mitgliedsnummer kopieren „Lastschrift-‹Mitgliedsnummer›“, nur wo leer")).toBeInTheDocument();
   });
 
@@ -208,7 +208,7 @@ describe("BulkChangePage flows", {timeout: 15000}, () => {
     fireEvent.click(checkbox());
     fireEvent.click(applyButton());
     const text = (content: string) => content.includes(`(${status})`);
-    await within(step("3 Vorschau")).findByText(text);
+    await within(step("4 Anwenden")).findByText(text);
     expect(screen.getAllByText(text)).toHaveLength(1);
     expect(applyButton()).toBeEnabled();
   });
@@ -244,7 +244,7 @@ describe("BulkChangePage flows", {timeout: 15000}, () => {
     await toPreview(service);
     fireEvent.click(checkbox());
     fireEvent.click(applyButton());
-    expect(await within(step("3 Vorschau")).findByText(/nichts geändert/)).toBeInTheDocument();
+    expect(await within(step("4 Anwenden")).findByText(/nichts geändert/)).toBeInTheDocument();
     expect(applyButton()).toBeEnabled();
   });
 });

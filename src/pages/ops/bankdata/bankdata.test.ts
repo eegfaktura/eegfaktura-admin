@@ -1,8 +1,10 @@
 import {BankPlan, BankRow, BulkChangeError} from "../../../services/bulkchange.service";
+import {BulkOperation, describeError} from "../bulkchange/texts";
 import previewResponse from "../../../services/__fixtures__/bulkchange/bankdata.preview.response.json";
-import {describeBankError, followUpCsv, followUpFileName, ibanText, members, resultText} from "./bankdata";
+import {BANK_ERROR_TEXTS, followUpCsv, followUpFileName, ibanText, members, resultText} from "./bankdata";
 
 const rows = (previewResponse as BankPlan).rows;
+const describeBankError = (e: unknown, op: BulkOperation) => describeError(e, op, BANK_ERROR_TEXTS);
 const row = (nr: string) => rows.find(r => r.participantNumber === nr) as BankRow;
 
 describe("bank data texts", () => {
@@ -42,12 +44,31 @@ describe("bank data texts", () => {
     expect(describeBankError(new BulkChangeError(500, 6108, ""), "apply").reloadPreview).toBe(true);
     expect(describeBankError(new BulkChangeError(500, 6105, ""), "apply").reloadPreview).toBe(false);
   });
+
+  it.each([
+    [500, 6105, "apply", "", "Die Bankdaten wurden nicht übernommen; es wurde nichts geändert (500). Bitte später erneut versuchen."],
+    [500, 6108, "apply", "", "Ob die Bankdaten übernommen wurden, ist unklar (500). Bitte die Vorschau neu berechnen und prüfen, was schon geändert ist."],
+    [0, 0, "apply", "", "Ob die Bankdaten übernommen wurden, ist unklar (keine Antwort vom Server). Bitte die Vorschau neu berechnen und prüfen, was schon geändert ist."],
+    [502, 0, "preview", "", "Der Server konnte die Anfrage nicht verarbeiten (502); bitte später erneut versuchen."],
+    [401, 0, "preview", "", "Nicht angemeldet oder Sitzung abgelaufen (401). Bitte neu anmelden."],
+    [403, 6106, "apply", "", "Im Anmelde-Token fehlt der Benutzername; die Bankdaten werden nicht übernommen (403)."],
+    [403, 0, "preview", "", "Keine Berechtigung (403). Die Seite setzt die Realm-Rolle „superuser“ voraus; nach einer neuen Zuweisung einmal ab- und anmelden."],
+    [404, 6103, "preview", "", "Die Gemeinschaft ist unbekannt (404). Bitte die Liste neu laden."],
+    [409, 6104, "apply", "x", "Für diese Gemeinschaft läuft gerade eine andere Änderung (409). Nichts geändert; bitte gleich noch einmal versuchen."],
+    [413, 6107, "preview", "", "Zu viele Zeilen für einen Lauf (413). Nichts geändert."],
+    [400, 6102, "apply", "", "Vorschau veraltet (400). Nichts geändert; bitte die Vorschau neu berechnen."],
+    [400, 6101, "apply", "", "Vorschau veraltet (400). Nichts geändert; bitte die Vorschau neu berechnen."],
+    [400, 6100, "preview", "x", "Die Anfrage ist ungültig (400). Nichts geändert."],
+    [422, 0, "preview", "x", "Anfrage fehlgeschlagen (422)."],
+  ] as const)("%i/%i on %s: the text word for word, without the server text", (status, code, op, server, text) => {
+    expect(describeBankError(new BulkChangeError(status, code, server), op).text).toBe(text);
+  });
 });
 
 describe("bank data CSV", () => {
   it("lists only 'kein Konto' and 'nicht zuordenbar', without IBANs", () => {
     const csv = followUpCsv(rows);
-    expect(csv.startsWith("﻿Mitgliedsnummer;Mitglied;Zählpunkt-Name;Gemeinschaft;Grund\r\n")).toBe(true);
+    expect(csv.startsWith("\uFEFFMitgliedsnummer;Mitglied;Zählpunkt-Name;Gemeinschaft;Grund\r\n")).toBe(true);
     const lines = csv.trim().split("\r\n").slice(1);
     expect(lines.map(l => l.split(";")[0])).toEqual(["02", "03"]);
     expect(csv).not.toMatch(/AT\d\d|…/);

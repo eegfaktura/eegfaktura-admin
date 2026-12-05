@@ -1,5 +1,7 @@
 import React from "react";
 import {fireEvent, render, screen, within} from "@testing-library/react";
+import {ThemeProvider} from "@mui/material";
+import {theme} from "../../../theme";
 import PreviewTable, {countsLine, presentCodes, RowsTable} from "./PreviewTable";
 import {BulkPreview, normPreview} from "../../../services/bulkchange.service";
 import previewResponse from "../../../services/__fixtures__/bulkchange/preview.response.json";
@@ -13,7 +15,7 @@ describe("PreviewTable", () => {
   it("the legend lists only the codes of this preview", () => {
     render(<PreviewTable field="MANDATE_REFERENCE" preview={preview} onDownload={() => undefined}/>);
     fireEvent.click(screen.getByText("Bedeutung der Hinweise und Fehler"));
-    const legend = screen.getByText("Bedeutung der Hinweise und Fehler").closest(".MuiAccordion-root") as HTMLElement;
+    const legend = screen.getByRole("region", {name: "Bedeutung der Hinweise und Fehler"});
     const codes = within(legend).getAllByText(/^[FH]\d$/).map(e => e.textContent);
     expect(codes).toEqual(["F5", "H6"]);
   });
@@ -46,12 +48,12 @@ describe("PreviewTable", () => {
 });
 
 describe("RowsTable", () => {
-  it("speaks German and offers no column filter", () => {
-    render(<RowsTable field="MANDATE_REFERENCE" rows={[]}/>);
+  it("speaks German (texts of the app theme) and offers no column filter", () => {
+    render(<ThemeProvider theme={theme}><RowsTable field="MANDATE_REFERENCE" rows={[]}/></ThemeProvider>);
     expect(screen.getByText("Keine Einträge")).toBeInTheDocument();
     expect(screen.getByText("Zeilen pro Seite:")).toBeInTheDocument();
     // the header buttons only show on hover
-    fireEvent.click(document.querySelector('button[aria-label="Menü"]') as HTMLElement);
+    fireEvent.click(screen.getAllByLabelText("Menü")[0]);
     const items = screen.getAllByRole("menuitem").map(i => i.textContent);
     expect(items.length).toBeGreaterThan(0);
     expect(items.some(t => /filter/i.test(t ?? ""))).toBe(false);

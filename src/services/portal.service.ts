@@ -14,19 +14,6 @@ export class PortalService {
     return this.authService.getToken()
   }
 
-  private getSecureHeaders(tenant: string, token?: string) {
-    return {'Authorization': `Bearer ${token}`, "tenant": tenant}
-  }
-
-  private async withSecureHeaders(headers: Record<string, string>, tenant?: string) {
-    const token = await this.getUser()
-    let secHeaders: Record<string, string> = {'Authorization': `Bearer ${token}`}
-    if (tenant) {
-      secHeaders = {"tenant": tenant, ...secHeaders}
-    }
-    return {...secHeaders, ...headers}
-  }
-
   private handleErrors(response: Response) {
     if (!response.ok) {
       throw Error(`${response.status} ${response.statusText}`.trim());

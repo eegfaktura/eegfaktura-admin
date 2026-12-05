@@ -26,7 +26,7 @@ const FormSelectComponent: FC<FormSelectComponentProps> = ({control, rules, labe
                    formState,
                  }) => (
           <>
-            <InputLabel htmlFor={"component-outlined-"+name} error={!!error}>{label}</InputLabel>
+            <InputLabel id={"component-outlined-"+name} error={!!error}>{label}</InputLabel>
             <Select
               labelId={"component-outlined-"+name}
               onChange={onChange}

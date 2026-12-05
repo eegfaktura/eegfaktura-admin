@@ -10,8 +10,14 @@ describe("registerErrorMessage", () => {
 
   it("keeps the texts of the other codes", () => {
     expect(registerErrorMessage(new APIError(400, 501, "a"))).toEqual({message: "a", severity: "error"})
-    expect(registerErrorMessage(new APIError(400, 502, "b"))).toEqual({message: "b", severity: "warning"})
+    expect(registerErrorMessage(new APIError(400, 502, "b"))).toEqual({message: "b", severity: "error"})
     expect(registerErrorMessage(new APIError(400, 510, "c"))).toEqual({message: "c", severity: "warning"})
     expect(registerErrorMessage(new APIError(500, 500, "d"))).toEqual({message: "Fehler beim Anlegen der EEG", severity: "error"})
+  })
+
+  it("shows the message of HTTP 502 (admin-backend#59: backend refused or unreachable) as an error, as the old 400/502", () => {
+    expect(registerErrorMessage(new APIError(502, 502, "Creating Tenant failed!"))).toEqual({message: "Creating Tenant failed!", severity: "error"})
+    // a gateway's 502 without the admin-backend's body: the general text
+    expect(registerErrorMessage(new APIError(502, 500, "Bad Gateway"))).toEqual({message: "Fehler beim Anlegen der EEG", severity: "error"})
   })
 })

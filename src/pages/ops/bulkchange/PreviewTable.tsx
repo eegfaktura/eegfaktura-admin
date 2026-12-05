@@ -4,9 +4,10 @@ import {
   Tooltip, Typography
 } from "@mui/material";
 import {ErrorOutline, ExpandMore, WarningAmberOutlined} from "@mui/icons-material";
-import {DataGrid, deDE, GridColDef} from "@mui/x-data-grid";
+import {DataGrid, GridColDef} from "@mui/x-data-grid";
 import {BulkField, BulkPreview, BulkRow, rowKey} from "../../../services/bulkchange.service";
 import {CLASS_LABELS, codeText, ERROR_TEXTS, HINT_TEXTS, RUN_HINT_TEXTS} from "./texts";
+import {num} from "../format";
 
 // Most numbers listed in the "not found" alert; the CSV has all.
 const NOT_FOUND_SHOWN = 50;
@@ -46,7 +47,6 @@ const RowChips: FC<{ row: BulkRow }> = ({row}) => (
   </Box>
 );
 
-const localeText = deDE.components.MuiDataGrid.defaultProps.localeText;
 const autoRowHeight = () => "auto" as const;
 
 const columnsFor = (field: BulkField): GridColDef<BulkRow>[] => [
@@ -67,7 +67,7 @@ export const RowsTable: FC<{ field: BulkField, rows: BulkRow[] }> = ({field, row
   return (
     <Box sx={{height: "min(520px, 60vh)", width: "100%", backgroundColor: "white"}}>
       <DataGrid rows={rows} columns={columns} getRowId={rowKey} density="compact" disableRowSelectionOnClick
-                disableColumnFilter localeText={localeText} getRowHeight={autoRowHeight}
+                disableColumnFilter getRowHeight={autoRowHeight}
                 sx={{"& .MuiDataGrid-cell": {py: 0.75}}}
                 initialState={{pagination: {paginationModel: {pageSize: 100}}}} pageSizeOptions={[25, 100]}/>
     </Box>
@@ -89,7 +89,9 @@ const Legend: FC<{ rows: BulkRow[] }> = ({rows}) => {
   if (codes.length === 0) return null;
   return (
     <Accordion disableGutters>
-      <AccordionSummary expandIcon={<ExpandMore/>}>Bedeutung der Hinweise und Fehler</AccordionSummary>
+      <AccordionSummary expandIcon={<ExpandMore/>} id="legend-header" aria-controls="legend-content">
+        Bedeutung der Hinweise und Fehler
+      </AccordionSummary>
       <AccordionDetails>
         <Stack spacing={1}>
           {codes.map(c => (
@@ -112,8 +114,6 @@ const FILTERS: Record<Filter, (r: BulkRow) => boolean> = {
   error: r => r.class === "ERROR",
   unchanged: r => r.class === "UNCHANGED_CONDITION" || r.class === "UNCHANGED_TARGET" || r.class === "UNCHANGED_NOT_IN_FILE",
 };
-
-export const num = (n: number) => n.toLocaleString("de-AT");
 
 export const unchangedTotal = (c: BulkPreview["counts"]) => c.unchangedCondition + c.unchangedTarget + c.unchangedNotInFile;
 

@@ -5,7 +5,7 @@ import {makeStore} from "../../redux/store";
 import {setOperators} from "../../redux/features/eegStateSlice";
 import RegistrationProvider from "../../hooks/RegistrationContext";
 import RegistrationPage from "./Registration.page";
-import {Api, EegService} from "../../services/eeg.service";
+import {fileWith, stubEegService} from "../../testUtils";
 
 // Type and allocation of a new community in the registration form (platform#229): an unknown type in an Excel row
 // is an error of that row; the allocation offers only "Dynamisch", "statisch" or an unknown allocation in a row is an
@@ -32,15 +32,12 @@ const upload = async (areas: string[], header?: string) => {
   const rows = header ? areas : areas.map((a, i) => `RC${i + 1};${a}`)
   const list = [header ?? 'RC-Nummer;"Lokal/Regional\r\nBEG/GEA"', "Pflichtfeld;", "Beispiel;", ...rows].join("\r\n") + "\r\n"
   const content = new TextEncoder().encode(list).buffer as ArrayBuffer
-  const file = new File([content], "list.csv")
-  file.arrayBuffer = async () => content // jsdom's File has no arrayBuffer()
-  fireEvent.change(mount(), {target: {files: [file]}})
+  fireEvent.change(mount(), {target: {files: [fileWith(content, "list.csv")]}})
   await waitFor(() => expect(screen.getByText("Datei: list.csv")).toBeInTheDocument())
 }
 
-// the select of a label (the label is not linked to the select by id)
-const select = (label: string) =>
-  screen.getByText(label, {selector: "label"}).parentElement!.querySelector('[role="button"], [role="combobox"]')!
+// the select of a label; an open menu is labelled like it and comes after it
+const select = (label: string) => screen.getAllByLabelText(label)[0]
 
 const options = (label: string) => {
   fireEvent.mouseDown(select(label))
@@ -78,11 +75,6 @@ describe("registration: legal form from the type (platform#287)", () => {
 })
 
 describe("registration: type and allocation", () => {
-  const service = Api.eegService
-  afterEach(() => {
-    Api.eegService = service
-  })
-
   it("offers P2P and EVA as type and only dynamic allocation", () => {
     mount()
     expect(options("Region")).toEqual(["EEG lokal", "EEG regional", "GEA", "BEG", "P2P", "EVA"])
@@ -126,7 +118,7 @@ describe("registration: type and allocation", () => {
 
   it("does not send a row with an unknown type chosen on the last step, and goes back to the first", async () => {
     const register = vi.fn()
-    Api.eegService = {registerEeg: register} as unknown as EegService
+    stubEegService({registerEeg: register})
     const header = 'RC-Nummer;"Lokal/Regional\r\nBEG/GEA";Name der EG;GemID;Vorname;Nachname;E-Mail;IBAN;Kontoinhaber;' +
       "Kennung Netzbetreiber"
     const row = (rc: string, area: string) => `${rc};${area};EEG ${rc};AT003000${rc};Anna;Berg;a@b.at;` +

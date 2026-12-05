@@ -1,4 +1,5 @@
-import {actionsFor, buildRule, FIELDS, formProblems, initialForm, RuleForm, tariffOptions, todayIso, valueKind} from "./rule";
+import {actionsFor, buildRule, FIELDS, formProblems, initialForm, RuleForm, tariffOptions, valueKind} from "./rule";
+import {todayIso} from "../format";
 import {BulkTariff} from "../../../services/bulkchange.service";
 import tariffFixture from "../../../services/__fixtures__/bulkchange/tariffs.response.json";
 

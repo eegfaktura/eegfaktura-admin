@@ -13,6 +13,10 @@ export function csvCell(value: string): string {
   return /[;"\r\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v;
 }
 
+// The lines as CSV: BOM, ";" and CRLF, every cell as csvCell.
+export const csvText = (lines: string[][]) =>
+  "\uFEFF" + lines.map(l => l.map(csvCell).join(";")).join("\r\n") + "\r\n";
+
 const notes = (r: BulkRow) => [
   ...(r.error ? [`${r.error} ${codeText(ERROR_TEXTS, r.error).short}`] : []),
   ...r.hints.map(h => `${h} ${codeText(HINT_TEXTS, h).short}`),
@@ -27,7 +31,7 @@ export function previewCsv(field: BulkField, rows: BulkRow[], notFound: string[]
   const lines = rows.map(r => [r.participantNumber, r.name, ...(meter ? [r.meteringPointId ?? ""] : []),
     FIELD_LABELS[field], r.oldText, r.newText, CLASS_LABELS[r.class] ?? r.class, notes(r)]);
   notFound.forEach(nr => lines.push([nr, "", ...(meter ? [""] : []), FIELD_LABELS[field], "", "", NOT_FOUND_LABEL, ""]));
-  return "\uFEFF" + [header, ...lines].map(l => l.map(csvCell).join(";")).join("\r\n") + "\r\n";
+  return csvText([header, ...lines]);
 }
 
 const SLUGS: Record<Filter | "result", string> = {

@@ -1,4 +1,5 @@
 import {EegMember} from "./eeg.model";
+import {labelOrValue} from "./displayLabels";
 
 type Area = EegMember["area"]
 
@@ -35,5 +36,4 @@ export const areaFromText = (text: string): Area | undefined => {
 }
 
 // Unknown or missing values are shown as they are.
-export const areaLabel = (area?: string) =>
-  area && Object.prototype.hasOwnProperty.call(AREA_LABELS, area) ? AREA_LABELS[area as Area] : area
+export const areaLabel = labelOrValue(AREA_LABELS)

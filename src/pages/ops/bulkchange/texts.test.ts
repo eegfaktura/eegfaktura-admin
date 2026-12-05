@@ -106,6 +106,28 @@ describe("describeError", () => {
     expect(v.reloadPreview).toBe(true);
   });
 
+  // every branch word for word: the bank data page shares the logic with its own words (bankdata.test.ts)
+  it.each([
+    [500, 6105, "apply", "", "Die Massenänderung ist fehlgeschlagen; es wurde nichts geändert (500). Bitte später erneut versuchen."],
+    [500, 6108, "apply", "", "Das Ergebnis des Anwendens ist unklar (500). Bitte die Vorschau neu berechnen und prüfen, was schon geändert ist."],
+    [0, 0, "apply", "", "Das Ergebnis des Anwendens ist unklar (keine Antwort vom Server). Bitte die Vorschau neu berechnen und prüfen, was schon geändert ist."],
+    [502, 0, "preview", "", "Der Server konnte die Anfrage nicht verarbeiten (502); bitte später erneut versuchen."],
+    [0, 0, "communities", "", "Der Server konnte die Anfrage nicht verarbeiten (keine Antwort); bitte später erneut versuchen."],
+    [401, 0, "tariffs", "", "Nicht angemeldet oder Sitzung abgelaufen (401). Bitte neu anmelden."],
+    [403, 6106, "apply", "", "Im Anmelde-Token fehlt der Benutzername; die Massenänderung wird nicht ausgeführt (403)."],
+    [403, 0, "preview", "", "Keine Berechtigung (403). Die Massenänderung setzt die Realm-Rolle „superuser“ voraus; nach einer neuen Zuweisung einmal ab- und anmelden."],
+    [404, 6103, "preview", "", "Die Gemeinschaft ist unbekannt (404). Bitte die Liste neu laden."],
+    [409, 6104, "apply", "", "Für diese Gemeinschaft oder Gläubiger-ID läuft gerade eine Massenänderung, oder ein Tarif wird archiviert (409). Nichts geändert; bitte gleich noch einmal versuchen."],
+    [413, 6107, "preview", "", "Zu viele Treffer für einen Lauf (413). Nichts geändert; bitte die Regel mit einer Bedingung enger fassen und in mehreren Läufen ändern."],
+    [400, 6102, "apply", "", "Vorschau veraltet: Ein Treffer gehört nicht (mehr) zur Gemeinschaft (400). Nichts geändert; bitte die Vorschau neu berechnen."],
+    [400, 6101, "apply", "", "Ein Treffer ist doppelt in der Anfrage (400). Nichts geändert; bitte die Vorschau neu berechnen."],
+    [400, 6100, "preview", "x", "Die Regel ist ungültig (400) (x)."],
+    [400, 6100, "preview", "", "Die Regel ist ungültig (400)."],
+    [422, 0, "preview", "x", "Anfrage fehlgeschlagen (422) (x)."],
+  ] as const)("%i/%i on %s (server text %j): the text word for word", (status, code, op, server, text) => {
+    expect(describeError(err(status, code, server), op).text).toBe(text);
+  });
+
   it("a failed preview changed nothing: no reload offered", () => {
     const v = describeError(err(500, 6105, "x"), "preview");
     expect(v.text).toMatch(/später erneut/);

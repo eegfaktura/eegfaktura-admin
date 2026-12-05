@@ -1,4 +1,5 @@
 import {AuthService} from "./auth.service";
+import {answer} from "../testUtils";
 import {bankApplyItems, BankPlan, BulkChangeService} from "./bulkchange.service";
 import previewResponse from "./__fixtures__/bulkchange/bankdata.preview.response.json";
 import applyRequest from "./__fixtures__/bulkchange/bankdata.apply.request.json";
@@ -8,17 +9,6 @@ import applyResponse from "./__fixtures__/bulkchange/bankdata.apply.response.jso
 // commit in the fixtures' README).
 
 const authService = {getToken: async () => "token"} as unknown as AuthService;
-
-const answer = (status: number, body: unknown) => {
-  const fetchMock = vi.fn().mockResolvedValue({
-    ok: status >= 200 && status < 300,
-    status,
-    json: async () => body,
-    text: async () => (body === undefined ? "" : JSON.stringify(body)),
-  });
-  vi.stubGlobal("fetch", fetchMock);
-  return fetchMock;
-};
 
 describe("bank data contract", () => {
   const service = new BulkChangeService(authService);
