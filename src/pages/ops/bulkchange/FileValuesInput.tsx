@@ -2,7 +2,8 @@ import React, {FC, useEffect, useRef, useState} from "react";
 import {Alert, Button, Stack, Typography} from "@mui/material";
 import {FileDownloadOutlined, UploadFileOutlined} from "@mui/icons-material";
 import {BulkField, BulkFileValue} from "../../../services/bulkchange.service";
-import {FileSummary, readSheet, TEMPLATE_URL, templateValues, VALUE_HEADERS} from "./fileValues";
+import {FileSummary, readSheet, TEMPLATE_URL, templateValues} from "./fileValues";
+import {FIELD_LABELS} from "./texts";
 import {MAX_FILE_VALUES} from "./rule";
 import {num} from "../format";
 
@@ -60,9 +61,9 @@ const FileValuesInput: FC<{ field: BulkField, disabled: boolean, onChange: (valu
   return (
     <Stack spacing={1.5}>
       <Typography variant="body2" color="text.secondary">
-        Vorlage herunterladen, je Mitglied Mitgliedsnummer und {VALUE_HEADERS[field]} eintragen und hier laden.
+        Vorlage herunterladen, je Mitglied Mitgliedsnummer und {FIELD_LABELS[field]} eintragen und hier laden.
         Zuordnung genau über die Mitgliedsnummer (0007 ist nicht 7); leere Zellen ändern nichts. Die Datei wird nur im Browser gelesen; an eegFaktura gehen nur Mitgliedsnummer
-        und {VALUE_HEADERS[field]}.
+        und {FIELD_LABELS[field]}.
       </Typography>
       <Stack direction="row" spacing={2} alignItems="center">
         <input ref={input} type="file" accept=".xlsx,.xls,.csv" hidden onChange={choose} data-testid="bulk-file-input"/>
