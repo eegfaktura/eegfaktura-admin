@@ -5,12 +5,12 @@ import {
 } from "@mui/material";
 import {Api} from "../../../services/eeg.service";
 import {bankApplyItems, BankApplyResult, BankPlan, BankRow, BulkChangeService} from "../../../services/bulkchange.service";
-import {ErrorView} from "../bulkchange/texts";
+import {describeError, ErrorView} from "../bulkchange/texts";
 import {downloadCsv} from "../bulkchange/csv";
 import {todayIso} from "../bulkchange/rule";
 import {num} from "../bulkchange/PreviewTable";
 import {
-  communityText, describeBankError, DIRECT_DEBIT_TEXT, followUpCsv, followUpFileName, ibanText, members, PLATFORM,
+  BANK_ERROR_TEXTS, communityText, DIRECT_DEBIT_TEXT, followUpCsv, followUpFileName, ibanText, members, PLATFORM,
   resultText,
 } from "./bankdata";
 
@@ -61,7 +61,7 @@ const BankDataPage: FC<{ service?: BulkChangeService }> = ({service = Api.bulkCh
       setPreview(await service.bankDataPreview(PLATFORM.tenant));
     } catch (e) {
       setPreview(null);
-      setError({view: describeBankError(e, "preview"), op: "preview"});
+      setError({view: describeError(e, "preview", BANK_ERROR_TEXTS), op: "preview"});
     } finally {
       setBusy(null);
     }
@@ -76,7 +76,7 @@ const BankDataPage: FC<{ service?: BulkChangeService }> = ({service = Api.bulkCh
       setPreview(null);
       resetView();
     } catch (e) {
-      const view = describeBankError(e, "apply");
+      const view = describeError(e, "apply", BANK_ERROR_TEXTS);
       setError({view, op: "apply"});
       if (view.reloadPreview) {
         // the preview no longer describes the data: it must not be applied again

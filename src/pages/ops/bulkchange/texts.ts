@@ -129,21 +129,57 @@ export interface ErrorView {
   reloadPreview: boolean;
 }
 
-// A failed call as the support reads it. Only the rule error (6100) and the failure (6105) carry the server's
-// text, which says which part of the rule is wrong or whether the outcome of apply is unclear.
-export function describeError(e: unknown, op: BulkOperation): ErrorView {
+// The words of a page for the errors whose text differs between the bulk change and "Bankdaten übernehmen".
+export interface ErrorTexts {
+  // apply failed (6105), nothing changed
+  failed: string;
+  // apply without a clear outcome, followed by the status
+  unclear: string;
+  // 403/6106 and 403 without the role
+  noUserName: string;
+  noRole: string;
+  // 409, 413, 400/6102, 400/6101
+  busy: string;
+  tooMany: string;
+  stale: string;
+  duplicate: string;
+  // another 400, followed by the server's text (if shown) and "."
+  invalid: string;
+  // whether the server's text is shown (only the rule error 6100 and the failure 6105 carry one)
+  serverText: boolean;
+}
+
+export const BULK_ERROR_TEXTS: ErrorTexts = {
+  failed: "Die Massenänderung ist fehlgeschlagen; es wurde nichts geändert (500). Bitte später erneut versuchen.",
+  unclear: "Das Ergebnis des Anwendens ist unklar",
+  noUserName: "Im Anmelde-Token fehlt der Benutzername; die Massenänderung wird nicht ausgeführt (403).",
+  noRole: "Keine Berechtigung (403). Die Massenänderung setzt die Realm-Rolle „superuser“ voraus; nach einer neuen "
+    + "Zuweisung einmal ab- und anmelden.",
+  busy: "Für diese Gemeinschaft oder Gläubiger-ID läuft gerade eine Massenänderung, oder ein Tarif wird archiviert "
+    + "(409). Nichts geändert; bitte gleich noch einmal versuchen.",
+  tooMany: "Zu viele Treffer für einen Lauf (413). Nichts geändert; bitte die Regel mit einer Bedingung enger fassen "
+    + "und in mehreren Läufen ändern.",
+  stale: "Vorschau veraltet: Ein Treffer gehört nicht (mehr) zur Gemeinschaft (400). Nichts geändert; bitte die "
+    + "Vorschau neu berechnen.",
+  duplicate: "Ein Treffer ist doppelt in der Anfrage (400). Nichts geändert; bitte die Vorschau neu berechnen.",
+  invalid: "Die Regel ist ungültig (400)",
+  serverText: true,
+};
+
+// A failed call as the support reads it, in the words of the page (default: the bulk change). The server's text
+// says which part of the rule is wrong or whether the outcome of apply is unclear.
+export function describeError(e: unknown, op: BulkOperation, texts: ErrorTexts = BULK_ERROR_TEXTS): ErrorView {
   const err = e instanceof BulkChangeError ? e : new BulkChangeError(0, 0, "");
-  const server = err.serverText ? ` (${err.serverText})` : "";
+  const server = texts.serverText && err.serverText ? ` (${err.serverText})` : "";
   const view = (text: string, reloadPreview = false) => ({text, reloadPreview});
   if (err.status === 0 || err.status >= 500) {
     // 6105: the transaction failed, nothing changed - the preview stays for another try. 6108 (the COMMIT
     // failed), no answer at all or a gateway error: whether it was written is unknown - compute the preview again.
     if (op === "apply" && err.code === 6105) {
-      return view("Die Massenänderung ist fehlgeschlagen; es wurde nichts geändert (500). Bitte später erneut "
-        + "versuchen.");
+      return view(texts.failed);
     }
     if (op === "apply") {
-      return view("Das Ergebnis des Anwendens ist unklar"
+      return view(texts.unclear
         + (err.status ? ` (${err.status})` : " (keine Antwort vom Server)")
         + ". Bitte die Vorschau neu berechnen und prüfen, was schon geändert ist.", true);
     }
@@ -154,28 +190,17 @@ export function describeError(e: unknown, op: BulkOperation): ErrorView {
     case 401:
       return view("Nicht angemeldet oder Sitzung abgelaufen (401). Bitte neu anmelden.");
     case 403:
-      return err.code === 6106
-        ? view("Im Anmelde-Token fehlt der Benutzername; die Massenänderung wird nicht ausgeführt (403).")
-        : view("Keine Berechtigung (403). Die Massenänderung setzt die Realm-Rolle „superuser“ voraus; "
-          + "nach einer neuen Zuweisung einmal ab- und anmelden.");
+      return view(err.code === 6106 ? texts.noUserName : texts.noRole);
     case 404:
       return view("Die Gemeinschaft ist unbekannt (404). Bitte die Liste neu laden.");
     case 409:
-      return view("Für diese Gemeinschaft oder Gläubiger-ID läuft gerade eine Massenänderung, oder ein Tarif "
-        + "wird archiviert (409). Nichts geändert; bitte gleich noch einmal versuchen.");
+      return view(texts.busy);
     case 413:
-      return view("Zu viele Treffer für einen Lauf (413). Nichts geändert; bitte die Regel mit einer Bedingung "
-        + "enger fassen und in mehreren Läufen ändern.");
+      return view(texts.tooMany);
     case 400:
-      if (err.code === 6102) {
-        return view("Vorschau veraltet: Ein Treffer gehört nicht (mehr) zur Gemeinschaft (400). Nichts geändert; "
-          + "bitte die Vorschau neu berechnen.", true);
-      }
-      if (err.code === 6101) {
-        return view("Ein Treffer ist doppelt in der Anfrage (400). Nichts geändert; bitte die Vorschau neu "
-          + "berechnen.", true);
-      }
-      return view(`Die Regel ist ungültig (400)${server}.`);
+      if (err.code === 6102) return view(texts.stale, true);
+      if (err.code === 6101) return view(texts.duplicate, true);
+      return view(`${texts.invalid}${server}.`);
   }
   return view(`Anfrage fehlgeschlagen (${err.status})${server}.`);
 }
