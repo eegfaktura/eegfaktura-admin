@@ -8,6 +8,15 @@ this changelog highlights the changes relevant for overview and operations.
 
 ## [Unreleased]
 
+### Changed
+- **Code quality, December review** (CQ 261205-mm1-1, -4, -6 to -15): bulk change and „Abgleich von RC000000“ share
+  one error description (each with its own words, unchanged) and one CSV writer; `num`/`todayIso` in
+  `src/pages/ops/format.ts`; the DataGrid takes its German texts only from the theme (`src/theme.ts`); unused service
+  helpers, a duplicated label table and state copy removed. The selects of the registration form are now linked to
+  their labels (screen readers name them). Tests: shared helpers in `src/testUtils.ts`, zustand stores reset in
+  `setupTests.ts`, queries by role instead of MUI classes; every error text of both pages pinned word for word. No
+  text or behaviour visible to users changes otherwise.
+
 ## [1.7.0] – 2026-12-01
 
 ### Added
