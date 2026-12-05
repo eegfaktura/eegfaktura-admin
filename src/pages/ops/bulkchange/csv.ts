@@ -15,7 +15,7 @@ export function csvCell(value: string): string {
 
 // The lines as CSV: BOM, ";" and CRLF, every cell as csvCell.
 export const csvText = (lines: string[][]) =>
-  "﻿" + lines.map(l => l.map(csvCell).join(";")).join("\r\n") + "\r\n";
+  "\uFEFF" + lines.map(l => l.map(csvCell).join(";")).join("\r\n") + "\r\n";
 
 const notes = (r: BulkRow) => [
   ...(r.error ? [`${r.error} ${codeText(ERROR_TEXTS, r.error).short}`] : []),
