@@ -8,7 +8,6 @@ import {
   Box, Typography,
 } from "@mui/material";
 
-import "../component.scss"
 import ExcelUploader from "../common/ExcelUploader";
 import {legalForArea, RegistrationContext} from "../../hooks/RegistrationContext";
 
