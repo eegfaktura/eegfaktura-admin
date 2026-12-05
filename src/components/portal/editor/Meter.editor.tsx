@@ -30,6 +30,8 @@ const EDITS = {
 type MeterEditDialogState = {
   // counts the openings: every opening starts a form of its own, so nothing of a cancelled edit is left in it
   opened: number
+  // closed while the dialog fades out: row and edit stay until it is gone (onExited)
+  open: boolean
   row?: Metering
   edit?: MeterEdit
   onClose: () => void;
@@ -40,12 +42,13 @@ type MeterEditDialogState = {
 
 const useMeterEditDialogStore = create<MeterEditDialogState>((set) => ({
   opened: 0,
+  open: false,
   onUpdate: (data: Metering) => {},
-  onClose: () => set({row: undefined, edit: undefined, error: undefined})
+  onClose: () => set({open: false, error: undefined})
 }))
 
 export const openMeterDialog = (row: Metering, edit: MeterEdit, onUpdate: (data: Metering) => Promise<unknown> | void) => {
-  useMeterEditDialogStore.setState(state => ({opened: state.opened + 1, row, edit, onUpdate, error: undefined, pending: false}));
+  useMeterEditDialogStore.setState(state => ({opened: state.opened + 1, open: true, row, edit, onUpdate, error: undefined, pending: false}));
 }
 
 export const MeterEditDialog: FC = () => {
@@ -54,12 +57,13 @@ export const MeterEditDialog: FC = () => {
 }
 
 const MeterEditForm: FC = () => {
-  const {row, edit, onUpdate, onClose, error, pending} = useMeterEditDialogStore();
+  const {open, row, edit, onUpdate, onClose, error, pending} = useMeterEditDialogStore();
 
   const { handleSubmit, control } = useForm<Metering>({defaultValues: row ? {...row} : undefined});
 
   return (
-    <Dialog open={Boolean(row)} onClose={onClose}
+    <Dialog open={open} onClose={onClose}
+            TransitionProps={{onExited: () => useMeterEditDialogStore.setState(state => state.open ? state : {row: undefined, edit: undefined})}}
             // MUI 5.14 types PaperProps without `component`; Paper renders the form at runtime.
             PaperProps={{
               component: 'form',

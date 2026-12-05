@@ -31,6 +31,9 @@ describe("MeterEditDialog", () => {
     expect(screen.getByText("Prozessstatus ändern")).toBeInTheDocument()
 
     await act(async () => { save.resolve(); await vi.advanceTimersByTimeAsync(1000) })
+    // the dialog fades out with its title (the exit starts with the render after the close), then it is gone
+    expect(screen.getByText("Prozessstatus ändern")).toBeInTheDocument()
+    await act(async () => { await vi.advanceTimersByTimeAsync(1000) })
     expect(screen.queryByText("Prozessstatus ändern")).not.toBeInTheDocument()
   })
 
@@ -84,6 +87,17 @@ describe("MeterEditDialog", () => {
 
     await waitFor(() => expect(screen.getByLabelText("Registrierung noch nicht gestartet")).toBeChecked())
     expect(screen.getByLabelText("Warte auf Zustimmung")).not.toBeChecked()
+  })
+
+  it("keeps its title and content while it fades out after Abbrechen", async () => {
+    render(<MeterEditDialog/>)
+    act(() => openMeterDialog(row, "processState", () => Promise.resolve()))
+
+    userEvent.click(screen.getByRole("button", {name: "Abbrechen"}))
+    expect(screen.getByText("Prozessstatus ändern")).toBeInTheDocument()
+    expect(screen.getByLabelText("Warte auf Zustimmung")).toBeInTheDocument()
+
+    await waitFor(() => expect(screen.queryByText("Prozessstatus ändern")).not.toBeInTheDocument())
   })
 
   it("names the dialog after the date it changes", () => {
