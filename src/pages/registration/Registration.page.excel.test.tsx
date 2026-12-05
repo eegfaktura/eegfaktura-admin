@@ -38,9 +38,8 @@ const upload = async (areas: string[], header?: string) => {
   await waitFor(() => expect(screen.getByText("Datei: list.csv")).toBeInTheDocument())
 }
 
-// the select of a label (the label is not linked to the select by id)
-const select = (label: string) =>
-  screen.getByText(label, {selector: "label"}).parentElement!.querySelector('[role="button"], [role="combobox"]')!
+// the select of a label; an open menu is labelled like it and comes after it
+const select = (label: string) => screen.getAllByLabelText(label)[0]
 
 const options = (label: string) => {
   fireEvent.mouseDown(select(label))
