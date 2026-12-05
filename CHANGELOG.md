@@ -8,6 +8,13 @@ this changelog highlights the changes relevant for overview and operations.
 
 ## [Unreleased]
 
+### Security
+- **React Router 7** (`react-router` 7.18.7, published 2026-11-24, MIT) instead of `react-router-dom` 6.30.6, which
+  gets no further fixes. Closes GHSA-x8j4-g9rr-8j87 (ReDoS in route matching; only the tab that opens a
+  crafted address can hang, no server is affected) and GHSA-7m2v-44vx-v55w (open redirect via `redirect()`, not used by admin). Imports
+  now come from `react-router`; admin uses no data router, so the routes and links behave as before. New transitive
+  packages: `cookie` 1.1.1, `set-cookie-parser` 2.7.3 (MIT); `@remix-run/router` and `react-router-dom` are gone.
+
 ### Changed
 - **Code quality, December review** (CQ 261205-mm1-1, -4, -6 to -15): bulk change and „Abgleich von RC000000“ share
   one error description (each with its own words, unchanged) and one CSV writer; `num`/`todayIso` in

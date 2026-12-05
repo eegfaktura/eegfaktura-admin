@@ -1,7 +1,7 @@
 import React from 'react';
 import MainLayout from "./components/layout/MainLayout";
 import { routes } from "./routes";
-import {BrowserRouter, Navigate, Route, Routes} from "react-router-dom";
+import {BrowserRouter, Navigate, Route, Routes} from "react-router";
 import {hasAuthParams, useAuth} from "react-oidc-context";
 import {ThemeProvider} from "@mui/material";
 import {theme} from "./theme";

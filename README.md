@@ -17,7 +17,7 @@ for Austrian renewable energy communities (*Erneuerbare-Energiegemeinschaften*, 
 - **Material-UI (MUI 5)** + MUI X Data Grid
 - **Redux Toolkit** + react-redux
 - **Keycloak / OIDC** (`oidc-client-ts`, `react-oidc-context`)
-- react-hook-form, react-router 6, `xlsx`
+- react-hook-form, react-router 7, `xlsx`
 - Served in production by **Caddy**
 
 ## Structure
