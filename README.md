@@ -24,8 +24,9 @@ for Austrian renewable energy communities (*Erneuerbare-Energiegemeinschaften*, 
 
 - `src/` — `components/`, `pages/`, `services/` (`EegService`, `PortalService`,
   `AuthService`), `redux/`, `routes/`, `model/`
-- Entry point: `src/index.tsx`; runtime Keycloak config is fetched from
-  `public/config/keycloak-config.json`
+- Entry point: `src/index.tsx`; runtime Keycloak config is fetched from `/config/keycloak-config.json` (dev server:
+  `public/config/keycloak-config.json`; container: the template `keycloak-config.json`, rendered by Caddy from
+  `KEYCLOAK_URL`, `KEYCLOAK_REALM` and `KEYCLOAK_CLIENT_ID`)
 
 ## Build
 
@@ -54,7 +55,8 @@ Docker: the built image serves `build/` via Caddy on port **8080**.
 - `REACT_APP_ADMIN_SERVER_URL` — admin backend base path (default `/admin`)
 - `REACT_APP_API_SERVER_URL` — eegfaktura-backend base path (`/api`); only `/api/bulkchange/…` is used (page
   „Massenänderung“), and the admin host's ingress exposes only that path to backend
-- Runtime OIDC config: `public/config/keycloak-config.json` (authority, realm, client)
+- `REACT_APP_ENERGY_SERVER_URL` — energystore base path (`/energystore`), used by the raw-data deletion page
+- Runtime OIDC config: `/config/keycloak-config.json` (authority, realm, client; see Structure)
 
 Ports: dev **3000**; container **8080**.
 

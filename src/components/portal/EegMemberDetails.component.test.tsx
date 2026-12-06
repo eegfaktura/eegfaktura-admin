@@ -1,8 +1,9 @@
 import React from "react";
 import {render, screen, waitFor} from "@testing-library/react";
 import {Provider} from "react-redux";
-import {combineReducers, configureStore} from "@reduxjs/toolkit";
-import eegStateSlice, {setSelectedEeg} from "../../redux/features/eegStateSlice";
+import {makeStore} from "../../redux/store";
+import {setSelectedEeg} from "../../redux/features/eegStateSlice";
+import {stubEegService} from "../../testUtils";
 import {ParticipantProvider} from "./context/participant.context";
 import {EegMember} from "../../model/eeg.model";
 import EegMemberDetailsComponent from "./EegMemberDetails.component";
@@ -10,14 +11,12 @@ import EegMemberDetailsComponent from "./EegMemberDetails.component";
 // The settlement interval is only shown here; it is changed in eegfaktura-web with the rules of
 // platform#230 (billed periods, running calculations), which the admin tool cannot check.
 
-vi.mock("../../services/eeg.service", () => ({
-  Api: {eegService: {getParticipants: async () => []}},
-}))
 vi.mock("./EegParticipants.component", () => ({EegParticipantsComponent: () => null}))
 vi.mock("./AppBar.component", () => ({SearchBarComponent: () => null}))
 
 const renderDetails = (eeg: Partial<EegMember>) => {
-  const store = configureStore({reducer: combineReducers({eegStateSlice})})
+  stubEegService({getParticipants: async () => []})
+  const store = makeStore()
   store.dispatch(setSelectedEeg({tenant: "TE100002", description: "EEG Test", area: "LOCAL", ...eeg} as EegMember))
   render(
     <Provider store={store}>

@@ -79,13 +79,9 @@ export class EegService {
   // Success is HTTP 200 up to admin-backend#59 and 201 since, with the same body; an empty body is a success without
   // the summary of the logins.
   async registerEeg(eeg: EegRegister): Promise<EegRegistered | undefined> {
-    const token = await this.getUser()
     return await fetch(`${ADMIN_API_SERVER}/eeg/register`, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${token}`
-      },
+      headers: await this.withSecureHeaders({'Content-Type': 'application/json'}),
       body: JSON.stringify(eeg)
     }).then(this.handleErrors).then(async res => {
       const body = await res.text()
@@ -149,48 +145,27 @@ export class EegService {
     }
     return data;
   }
-  async getEeg(): Promise<EegMember[]> {
-    const token = await this.getUser()
-    return await fetch(`${ADMIN_API_SERVER}/vfeeg/eeg`, {
+  // The body of a 200 answer; any other success status (204...) has none: undefined.
+  private async getJson<T>(path: string): Promise<T | undefined> {
+    return await fetch(`${ADMIN_API_SERVER}${path}`, {
       method: 'GET',
-      headers: {
-        'Authorization': `Bearer ${token}`
-      },
+      headers: await this.withSecureHeaders({}),
     }).then(this.handleErrors).then(async res => {
       if (res.status === 200) {
-        const data = await res.json();
-        return data;
+        return await res.json();
       }
     });
+  }
+
+  async getEeg(): Promise<EegMember[]> {
+    return (await this.getJson<EegMember[]>("/vfeeg/eeg")) ?? []
   }
 
   async getParticipants(tenant: string): Promise<EegParticipant[]> {
-    const token = await this.getUser()
-    return await fetch(`${ADMIN_API_SERVER}/vfeeg/participants?tenant=${tenant}`, {
-      method: 'GET',
-      headers: {
-        'Authorization': `Bearer ${token}`
-      },
-    }).then(this.handleErrors).then(async res => {
-      if (res.status === 200) {
-        const data = await res.json();
-        return data;
-      }
-    });
+    return (await this.getJson<EegParticipant[]>(`/vfeeg/participants?tenant=${encodeURIComponent(tenant)}`)) ?? []
   }
 
   async getOperators(): Promise<GridOperator[]> {
-    const token = await this.getUser()
-    return await fetch(`${ADMIN_API_SERVER}/vfeeg/operators`, {
-      method: 'GET',
-      headers: {
-        'Authorization': `Bearer ${token}`
-      },
-    }).then(this.handleErrors).then(async res => {
-      if (res.status === 200) {
-        const data = await res.json();
-        return data;
-      }
-    });
+    return (await this.getJson<GridOperator[]>("/vfeeg/operators")) ?? []
   }
 }

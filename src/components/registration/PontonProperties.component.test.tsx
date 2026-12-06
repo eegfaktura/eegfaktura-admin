@@ -2,10 +2,9 @@ import React from "react";
 import {act, render, screen, waitFor} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import {Provider} from "react-redux";
-import {combineReducers, configureStore} from "@reduxjs/toolkit";
+import {makeStore} from "../../redux/store";
 import {FormProvider, useForm} from "react-hook-form";
-import appStateSlice from "../../redux/features/appStateSlice";
-import eegStateSlice, {setOperators} from "../../redux/features/eegStateSlice";
+import {setOperators} from "../../redux/features/eegStateSlice";
 import PontonPropertiesComponent from "./PontonProperties.component";
 
 // Reproduktion von obpeter/energycash-admin#4:
@@ -14,8 +13,8 @@ import PontonPropertiesComponent from "./PontonProperties.component";
 // grid.name per setValue OHNE Neuvalidierung -> der zuvor gesetzte
 // required-Fehler "Netzbetreiber-Name fehlt" bleibt sichtbar stehen.
 
-const makeStore = () => {
-  const store = configureStore({reducer: combineReducers({appStateSlice, eegStateSlice})});
+const storeWithOperators = () => {
+  const store = makeStore();
   store.dispatch(setOperators([{id: "AT003000", name: "Netz Oberösterreich GmbH"}]));
   return store;
 };
@@ -35,7 +34,7 @@ const Wrapper: React.FC<{children: React.ReactNode}> = ({children}) => {
 
 const renderComponent = () =>
   render(
-    <Provider store={makeStore()}>
+    <Provider store={storeWithOperators()}>
       <Wrapper>
         <PontonPropertiesComponent/>
       </Wrapper>

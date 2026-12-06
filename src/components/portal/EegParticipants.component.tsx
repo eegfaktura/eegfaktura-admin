@@ -21,25 +21,11 @@ const EegParticipantItem: FC = () => {
 
   const {participants, hasParticipants, searchItem, selectParticipant, updateParticipant} = useParticipantContext()
 
-  function extractProperties<T extends object, K extends keyof T>(
-    obj: T,
-    keys: Record<K, string>
-  ): Record<string, T[K]> {
-    const result: Record<string, T[K]> = {};
-    for (const key of Object.keys(keys)) {
-      if (key in obj) {
-        result[keys[key as K] as string] = obj[key as K];
-      }
-    }
-    return result;
-  }
-
   const onUpdateParticipant = (participant: EegParticipant) => {
-    // updateMeter(meter)
     const processData = {
       tenant: participant.tenant!,
       participantId: participant.id,
-      value: extractProperties(participant, {"businessRole": "businessRole", "firstName": "firstname", "lastName": "lastname"})
+      value: {businessRole: participant.businessRole, firstname: participant.firstName, lastname: participant.lastName}
     } as AdminUpdateData;
 
     // returned so the dialog waits for it and shows a failure
@@ -67,11 +53,6 @@ const EegParticipantItem: FC = () => {
       sortable: false,
       valueFormatter: params => businessRoleLabel(params?.value),
       flex: 1.5,
-      // renderCell: (params: GridRenderCellParams<EegParticipant, string>) =>
-      //   <BusinessCellEditor
-      //     params={params}
-      //     label="Business Role" header="Update Business Role" proto="BUSINESSROLE" propertyName="businessRole"
-      //     updateParticipant={onUpdateParticipant}/>
     },
     {
       field: 'actions',
@@ -123,8 +104,6 @@ const EegParticipantItem: FC = () => {
         }}
         pageSizeOptions={[5]}
         rowHeight={35}
-        // disableRowSelectionOnClick
-        // onRowClick={onSelectRow}
         onRowSelectionModelChange={onRowSelectionChanged}
         sx={{
           boxShadow: 2,
@@ -146,11 +125,9 @@ const EegParticipantItem: FC = () => {
 
 export const EegParticipantsComponent: FC = () => {
   return (
-    // <DialogProvider>
     <>
       <EegParticipantItem />
       <EegParticipantMeterComponent />
     </>
-    // </DialogProvider>
   )
 }

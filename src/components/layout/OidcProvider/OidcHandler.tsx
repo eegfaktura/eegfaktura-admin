@@ -12,7 +12,6 @@ export const OidcHandler: FC<PropsWithChildren> = ({ children }) => {
         !hasAuthParams() &&
         !auth.isAuthenticated &&
         !auth.activeNavigator &&
-        // !auth.isLoading &&
         !hasTriedSignin
       ) {
         await auth.signinRedirect();
@@ -20,16 +19,6 @@ export const OidcHandler: FC<PropsWithChildren> = ({ children }) => {
       }
     })()
   }, [auth, hasTriedSignin]);
-
-
-  useEffect(() => {
-    // the `return` is important - addAccessTokenExpiring() returns a cleanup function
-    return auth.events.addAccessTokenExpiring(() => {
-      // if (alert("You're about to be signed out due to inactivity. Press continue to stay signed in.")) {
-      //   auth.signinSilent();
-      // }
-    })
-  }, [auth.events, auth.signinSilent]);
 
   if (auth.error) {
     return (
@@ -41,15 +30,7 @@ export const OidcHandler: FC<PropsWithChildren> = ({ children }) => {
     );
   }
 
-  if (auth.isLoading) {
-    return (
-      <div className="full-screen-center">
-        <CircularProgress />
-      </div>
-    );
-  }
-
-  if (!auth.isAuthenticated) {
+  if (auth.isLoading || !auth.isAuthenticated) {
     return (
       <div className="full-screen-center">
         <CircularProgress />

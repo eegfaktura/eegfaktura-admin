@@ -1,7 +1,5 @@
 import {ListItemButton, ListItemIcon, useTheme} from "@mui/material";
-import { useSelector } from "react-redux";
-import { Link } from "react-router";
-import { RootState } from "../../redux/store";
+import { NavLink } from "react-router";
 import { RouteType } from "../../routes/config";
 
 type Props = {
@@ -13,19 +11,20 @@ type Props = {
 
 const SidebarItem = ({ item, nested }: Props) => {
   const theme = useTheme()
-  const { appState } = useSelector((state: RootState) => state.appStateSlice);
 
   return (
     item.sidebarProps && item.path ? (
       <ListItemButton
-        component={Link}
+        component={NavLink}
         to={item.path}
-        aria-current={appState === item.state ? "page" : undefined}
         sx={{
           "&:hover": {
             backgroundColor: `${theme.palette.primary.main}24`
           },
-          backgroundColor: appState === item.state ? `${theme.palette.primary.main}34` : "unset",
+          // NavLink marks the entry of the open page with the class "active" and aria-current="page"
+          "&.active": {
+            backgroundColor: `${theme.palette.primary.main}34`
+          },
           paddingY: "12px",
           paddingRight: "24px",
           paddingLeft: nested ? "40px" : "24px"

@@ -14,7 +14,6 @@ export class AuthService extends UserManager {
           }
           throw new Error("Token expired")
         })
-        // return user.access_token
       }
       return user.access_token
     }

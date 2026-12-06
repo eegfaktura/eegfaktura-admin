@@ -1,8 +1,9 @@
-import React, {FC, useEffect} from "react";
-import {useForm, useWatch} from "react-hook-form";
+import React, {FC} from "react";
+import {useForm} from "react-hook-form";
 import {PontonRegister} from "../../model/eeg.model";
-import {Alert, Box, Button, Typography} from "@mui/material";
-import Snackbar, {SnackbarCloseReason} from "@mui/material/Snackbar";
+import {Box, Button, Typography} from "@mui/material";
+import {StatusSnackbar} from "../../components/common/StatusSnackbar";
+import {useTenantFromRcNumber} from "../../hooks/useTenantFromRcNumber";
 import FormInputComponent from "../../components/form/FormInput.component";
 import {Api, APIError} from "../../services/eeg.service";
 import FormSelectComponent from "../../components/form/FormSelect.component";
@@ -18,12 +19,7 @@ const RegistrationPontonPage: FC = () => {
 
   const {handleSubmit, control, setValue, reset} = useForm<PontonRegister>({defaultValues: pontonReg})
 
-  const rcNumber = useWatch({control: control, name: 'rcNumber'})
-
-  useEffect(() => {
-    setValue("tenant", rcNumber)
-  }, [rcNumber, setValue]);
-
+  useTenantFromRcNumber(control, setValue)
 
   const onSubmit = (data: PontonRegister) => {
     setPending(true)
@@ -41,29 +37,9 @@ const RegistrationPontonPage: FC = () => {
       .finally(() => setPending(false))
   };
 
-  const handleClose = (
-    event?: React.SyntheticEvent | Event,
-    reason?: SnackbarCloseReason,
-  ) => {
-    if (reason === 'clickaway') {
-      return;
-    }
-
-    setOpen(false);
-  };
-
   return (
     <Box className={"flex-col-mgap"} sx={{p: 3}}>
-      <Snackbar autoHideDuration={10000} open={open} onClose={handleClose}>
-        <Alert
-          onClose={handleClose}
-          severity={message.severity}
-          variant="filled"
-          sx={{ width: '100%' }}
-        >
-          {message.message}
-        </Alert>
-      </Snackbar>
+      <StatusSnackbar open={open} onClose={() => setOpen(false)} severity={message.severity}>{message.message}</StatusSnackbar>
 
       <Typography variant="h5" component="h1">Ponton Verbindung</Typography>
 

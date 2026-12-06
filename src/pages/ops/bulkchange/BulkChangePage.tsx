@@ -18,7 +18,6 @@ import {csvFileName, downloadCsv, previewCsv} from "./csv";
 
 interface PreviewState {
   community: BulkCommunity;
-  tenant: string;
   rule: BulkRule;
   data: BulkPreview;
 }
@@ -75,7 +74,7 @@ const BulkChangePage: FC<{ service?: BulkChangeService }> = ({service = Api.bulk
     setResult(null);
     try {
       const data = await service.preview(community.tenant, rule);
-      setPreview({community, tenant: community.tenant, rule, data});
+      setPreview({community, rule, data});
     } catch (e) {
       setPreview(null);
       setError({view: describeError(e, "preview"), op: "preview"});
@@ -89,8 +88,8 @@ const BulkChangePage: FC<{ service?: BulkChangeService }> = ({service = Api.bulk
     setBusy("apply");
     setError(null);
     try {
-      const data = await service.apply(preview.tenant, preview.rule, applyItems(preview.data));
-      setResult({tenant: preview.tenant, rule: preview.rule, data, previewRows: preview.data.rows});
+      const data = await service.apply(preview.community.tenant, preview.rule, applyItems(preview.data));
+      setResult({tenant: preview.community.tenant, rule: preview.rule, data, previewRows: preview.data.rows});
       setPreview(null);
       setChecked(false);
     } catch (e) {
@@ -108,7 +107,7 @@ const BulkChangePage: FC<{ service?: BulkChangeService }> = ({service = Api.bulk
 
   const download = (rows: BulkRow[], filter: Filter) => {
     if (!preview) return;
-    downloadCsv(csvFileName(preview.tenant, preview.rule.field, filter, todayIso()),
+    downloadCsv(csvFileName(preview.community.tenant, preview.rule.field, filter, todayIso()),
       previewCsv(preview.rule.field, rows, filter === "all" ? preview.data.notFound : []));
   };
 

@@ -3,13 +3,14 @@ import {useFormContext, useWatch} from "react-hook-form";
 import FormInputComponent from "../form/FormInput.component";
 import FormSelectComponent from "../form/FormSelect.component";
 import {AREA_OPTIONS} from "../../model/area";
+import {SETTLEMENT_OPTIONS} from "../../model/settlement";
 import {
   Box, Typography,
 } from "@mui/material";
 
-import "../component.scss"
 import ExcelUploader from "../common/ExcelUploader";
 import {legalForArea, RegistrationContext} from "../../hooks/RegistrationContext";
+import {useTenantFromRcNumber} from "../../hooks/useTenantFromRcNumber";
 
 const CommonEegPropertiesComponent: FC = () => {
 
@@ -17,10 +18,7 @@ const CommonEegPropertiesComponent: FC = () => {
 
   const {control, setValue, getFieldState} = useFormContext()
 
-  const rcNr = useWatch({control: control, name: "rcNumber"})
-  useEffect(() => {
-    setValue("tenant", rcNr)
-  }, [rcNr, setValue]);
+  useTenantFromRcNumber(control, setValue)
 
   // the legal form follows the type (platform#287: GEA and P2P need no legal entity), until it is chosen by hand
   const area = useWatch({control: control, name: "grid.area"})
@@ -32,7 +30,6 @@ const CommonEegPropertiesComponent: FC = () => {
 
   return (
     <Box className={"flex-col-mgap"} style={{padding: "16px"}} bgcolor={"background.paper"}>
-      {/*<CorePageTemplate>*/}
       <Box sx={{display: "flex", justifyContent: "space-between", flexDirection: "row", alignItems: "center"}}>
         <Typography variant="h5" component="h1">Allgemeine Einstellungen Erneuerbarer Energie Gemeinschaften</Typography>
         <ExcelUploader onLoad={(f: string,  d: Record<string, any>[]) => {
@@ -55,12 +52,7 @@ const CommonEegPropertiesComponent: FC = () => {
                           rules={{required: "Gemeinschafts-ID fehlt"}} type="text"/>
 
       <FormSelectComponent label={"Abrechnungszeitraum"} placeholder={"Abrechnungszeitraum"} control={control}
-                           name={"businessInfo.settlementInterval"} options={[
-        {key: "MONTHLY", value: "Monatlich"},
-        {key: "QUARTER", value: "Vierteljährlich"},
-        {key: "BIANNUAL", value: "Halbjährlich"},
-        {key: "ANNUAL", value: "Jährlich"},
-      ]}/>
+                           name={"businessInfo.settlementInterval"} options={SETTLEMENT_OPTIONS}/>
 
       <FormSelectComponent name={"businessInfo.legal"} label="Rechtsform" control={control} options={[
         {key: "verein", value: "Verein"},

@@ -41,7 +41,6 @@ export const OperatorSelect = <TOptions extends {id: string},>(params: {
               <TextField
                 {...params}
                 label={label}
-                // margin="normal"
                 variant="outlined"
                 error={!!error}
                 helperText={error && "item required"}

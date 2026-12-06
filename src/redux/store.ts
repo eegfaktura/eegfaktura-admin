@@ -1,11 +1,9 @@
 import {combineReducers, configureStore} from "@reduxjs/toolkit";
-import appStateSlice from "./features/appStateSlice";
 import eegStateSlice from "./features/eegStateSlice";
 
 
 const globalState = combineReducers(
   {
-    appStateSlice,
     eegStateSlice
   })
 

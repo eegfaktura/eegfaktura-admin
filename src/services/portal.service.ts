@@ -21,35 +21,24 @@ export class PortalService {
     return response;
   }
 
-  // async changeProcessState(props: {tenant: string, participantId: string, meteringPoint: string, value: string, activeSince?: moment.Moment, inactiveSince?: moment.Moment}): Promise<Metering> {
-  async changeProcessState(proto: string, props: AdminUpdateData): Promise<Metering> {
+  private async update(path: string, proto: string, props: AdminUpdateData) {
     const token = await this.getUser()
-    const data: Record<string, any> = props;
-    data["updateClass"] = proto;
-
-    return await fetch(`${ADMIN_API_SERVER}/admin/master/update`, {
+    return await fetch(`${ADMIN_API_SERVER}${path}`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         'Authorization': `Bearer ${token}`
       },
-      body: JSON.stringify(data)
+      body: JSON.stringify({...props, updateClass: proto})
     }).then(this.handleErrors).then(res => res.json());
   }
 
-  async changeParticipantState(proto: string, props: AdminUpdateData): Promise<EegParticipant> {
-    const token = await this.getUser()
-    const data: Record<string, any> = props;
-    data["updateClass"] = proto;
+  async changeProcessState(proto: string, props: AdminUpdateData): Promise<Metering> {
+    return this.update("/admin/master/update", proto, props)
+  }
 
-    return await fetch(`${ADMIN_API_SERVER}/admin/master/update/participant`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${token}`
-      },
-      body: JSON.stringify(data)
-    }).then(this.handleErrors).then(res => res.json());
+  async changeParticipantState(proto: string, props: AdminUpdateData): Promise<EegParticipant> {
+    return this.update("/admin/master/update/participant", proto, props)
   }
 
   // Ops: delete raw energy data of one metering point in a time range (dryRun previews

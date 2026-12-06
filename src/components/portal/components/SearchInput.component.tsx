@@ -1,5 +1,5 @@
 import {alpha, styled} from "@mui/material/styles";
-import {InputBase} from "@mui/material";
+import {InputBase, SxProps, Theme} from "@mui/material";
 import SearchIcon from "@mui/icons-material/Search";
 import {ChangeEvent, FC} from "react";
 
@@ -17,7 +17,6 @@ const Search = styled('div')(({ theme }) => ({
     marginLeft: theme.spacing(1),
     width: 'auto',
   },
-  // flexGrow: 1,
 }));
 
 const SearchIconWrapper = styled('div')(({ theme }) => ({
@@ -39,20 +38,17 @@ const StyledInputBase = styled(InputBase)(({ theme }) => ({
     paddingLeft: `calc(1em + ${theme.spacing(4)})`,
     transition: theme.transitions.create('width'),
     width: '100%',
-    // [theme.breakpoints.up('md')]: {
-    //   width: '20ch',
-    // },
   },
 }));
 
-export const SearchInputComponent:FC<{setSearchItem: (item: string|undefined) => void}> = ({setSearchItem}) => (
-  <Search>
+export const SearchInputComponent:FC<{setSearchItem: (item: string|undefined) => void, label: string, sx?: SxProps<Theme>}> = ({setSearchItem, label, sx}) => (
+  <Search sx={sx}>
     <SearchIconWrapper>
       <SearchIcon />
     </SearchIconWrapper>
     <StyledInputBase
       placeholder="Suchen…"
-      inputProps={{ 'aria-label': 'Gemeinschaften suchen' }}
+      inputProps={{ 'aria-label': label }}
       spellCheck={false}
       onInput={(e: ChangeEvent<HTMLInputElement>) => setSearchItem(e.target?.value)}
     />

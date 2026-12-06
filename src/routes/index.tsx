@@ -1,6 +1,5 @@
 import React, {ReactNode} from "react";
 import {Route} from "react-router";
-import PageWrapper from "../components/layout/PageWrapper";
 import appRoutes from "./appRoutes";
 import { RouteType } from "./config";
 
@@ -10,19 +9,13 @@ const generateRoute = (routes: RouteType[]): ReactNode => {
       <Route
         index
         path={route.path}
-        element={<PageWrapper state={route.state}>
-          {route.element}
-        </PageWrapper>}
+        element={route.element}
         key={index}
       />
     ) : (
       <Route
         path={route.path}
-        element={
-          <PageWrapper state={route.child ? undefined : route.state}>
-            {route.element}
-          </PageWrapper>
-        }
+        element={route.element}
         key={index}
       >
         {route.child && (

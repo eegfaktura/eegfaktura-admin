@@ -12,7 +12,6 @@ import BankDataPage from "../pages/ops/bankdata/BankDataPage";
 const appRoutes: RouteType[] = [
   {
     element: <RegistrationPageLayout />,
-    state: "registration",
     path: "/registration",
     sidebarProps: {
       displayText: "Registrierung",
@@ -22,7 +21,6 @@ const appRoutes: RouteType[] = [
       {
         path: "/registration/register-base",
         element: <RegistrationPage />,
-        state: "registration.basedata",
         sidebarProps: {
           displayText: "EEG registrieren",
         },
@@ -30,7 +28,6 @@ const appRoutes: RouteType[] = [
       {
         path: "/registration/register-ponton",
         element: <RegistrationPontonPage />,
-        state: "registration.ponton",
         sidebarProps: {
           displayText: "Ponton Verbindung",
         }
@@ -38,7 +35,6 @@ const appRoutes: RouteType[] = [
       {
         path: "/registration/accounts",
         element: <RegistrationAccountsPage />,
-        state: "registration.accounts",
         sidebarProps: {
           displayText: "EEG Accounts",
         }
@@ -47,7 +43,6 @@ const appRoutes: RouteType[] = [
   },
   {
     element: <PortalPageLayout/>,
-    state: "portalManager",
     path: "/portal",
     sidebarProps: {
       displayText: "Gemeinschaften",
@@ -56,7 +51,6 @@ const appRoutes: RouteType[] = [
   },
   {
     element: <RawDataDeletePage/>,
-    state: "rawDataDelete",
     path: "/rawdata-delete",
     sidebarProps: {
       subheader: "Betrieb",
@@ -66,7 +60,6 @@ const appRoutes: RouteType[] = [
   },
   {
     element: <BulkChangePage/>,
-    state: "bulkChange",
     path: "/bulk-change",
     sidebarProps: {
       displayText: "Massenänderung",
@@ -75,7 +68,6 @@ const appRoutes: RouteType[] = [
   },
   {
     element: <BankDataPage/>,
-    state: "bankData",
     path: "/bankdata",
     sidebarProps: {
       displayText: "Abgleich von RC000000",

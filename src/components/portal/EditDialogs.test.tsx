@@ -1,11 +1,13 @@
 import React from "react";
 import {act, render, screen, waitFor} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import {CellEditDialog, editDialog} from "./CellEdit.dialog";
+import {MeterEditDialog, openMeterDialog} from "./editor/Meter.editor";
 import {openParticipantDialog, ParticipantCellEditDialog} from "./editor/Participant.editor";
-import {EegParticipant} from "../../model/eeg.model";
+import {EegParticipant, Metering} from "../../model/eeg.model";
 import {CellEditElement} from "./editor/CellEdit.element";
 import {GridRenderCellParams} from "@mui/x-data-grid";
+import {LocalizationProvider} from "@mui/x-date-pickers";
+import {AdapterMoment} from "@mui/x-date-pickers/AdapterMoment";
 import {deferred} from "../../testUtils";
 
 // A failed master-data save must stay visible (admin 261005-ca1): the edit dialogs close
@@ -14,58 +16,97 @@ import {deferred} from "../../testUtils";
 // The dialog stores are module singletons: setupTests.ts resets them, so every test starts with closed dialogs.
 afterEach(() => vi.useRealTimers())
 
-describe("CellEditDialog", () => {
+describe("MeterEditDialog", () => {
+  const row = {meteringPoint: "AT0001", processState: "INIT"} as Metering
+
   it("closes only after the save went through", async () => {
     vi.useFakeTimers()
     const save = deferred()
-    render(<CellEditDialog/>)
-    act(() => editDialog(<div>Inhalt</div>, "Update ACTIVESINCE", () => save.promise))
+    render(<MeterEditDialog/>)
+    act(() => openMeterDialog(row, "processState", () => save.promise))
 
     userEvent.click(screen.getByRole("button", {name: "Speichern"}))
     // past the dialog's exit transition: a closed dialog would be gone by now
-    await act(async () => { vi.advanceTimersByTime(1000) })
-    expect(screen.getByText("Update ACTIVESINCE")).toBeInTheDocument()
+    await act(async () => { await vi.advanceTimersByTimeAsync(1000) })
+    expect(screen.getByText("Prozessstatus ändern")).toBeInTheDocument()
 
-    // waitFor polls with real timers
-    vi.useRealTimers()
-    await act(async () => save.resolve())
-    await waitFor(() => expect(screen.queryByText("Update ACTIVESINCE")).not.toBeInTheDocument())
+    await act(async () => { save.resolve(); await vi.advanceTimersByTimeAsync(1000) })
+    // the dialog fades out with its title (the exit starts with the render after the close), then it is gone
+    expect(screen.getByText("Prozessstatus ändern")).toBeInTheDocument()
+    await act(async () => { await vi.advanceTimersByTimeAsync(1000) })
+    expect(screen.queryByText("Prozessstatus ändern")).not.toBeInTheDocument()
   })
 
   it("sends one save at a time and ignores the result of a save for a row closed meanwhile", async () => {
+    vi.useFakeTimers()
     const first = deferred()
     const calls: string[] = []
-    render(<CellEditDialog/>)
-    act(() => editDialog(<div>Inhalt</div>, "Zeile 1", () => { calls.push("1"); return first.promise }))
+    render(<LocalizationProvider dateAdapter={AdapterMoment}><MeterEditDialog/></LocalizationProvider>)
+    act(() => openMeterDialog(row, "processState", () => { calls.push("1"); return first.promise }))
 
-    userEvent.click(screen.getByRole("button", {name: "Speichern"}))
-    userEvent.click(screen.getByRole("button", {name: "Speichern"}))
+    await act(async () => {
+      userEvent.click(screen.getByRole("button", {name: "Speichern"}))
+      userEvent.click(screen.getByRole("button", {name: "Speichern"}))
+    })
     expect(calls).toEqual(["1"])
 
-    // cancelled while pending, another row opened: the first save's result must not close it
-    act(() => editDialog(<div>Inhalt</div>, "Zeile 2", () => Promise.resolve()))
-    await act(async () => first.resolve())
-    expect(screen.getByText("Zeile 2")).toBeInTheDocument()
+    // cancelled while pending, another row opened (for a date, so the title tells the rows apart): the first save's
+    // result must not close it
+    act(() => openMeterDialog({...row, meteringPoint: "AT0002", activeSince: Date.UTC(2026, 0, 15)}, "activeSince", () => Promise.resolve()))
+    expect(screen.getByText("Aktiv seit ändern")).toBeInTheDocument()
+    await act(async () => { first.resolve(); await vi.advanceTimersByTimeAsync(1000) })
+    expect(screen.getByText("Aktiv seit ändern")).toBeInTheDocument()
   })
 
   it("stays open and shows the error when the save fails", async () => {
-    render(<CellEditDialog/>)
-    act(() => editDialog(<div>Inhalt</div>, "Update ACTIVESINCE", () => Promise.reject(new Error("400"))))
+    render(<MeterEditDialog/>)
+    act(() => openMeterDialog(row, "processState", () => Promise.reject(new Error("400"))))
 
     userEvent.click(screen.getByRole("button", {name: "Speichern"}))
 
     expect(await screen.findByRole("alert")).toHaveTextContent("Speichern fehlgeschlagen: 400")
-    expect(screen.getByText("Update ACTIVESINCE")).toBeInTheDocument()
+    expect(screen.getByText("Prozessstatus ändern")).toBeInTheDocument()
   })
 
   it("does not show the previous error when it is opened again", async () => {
-    render(<CellEditDialog/>)
-    act(() => editDialog(<div>Inhalt</div>, "Update ACTIVESINCE", () => Promise.reject(new Error("400"))))
+    render(<MeterEditDialog/>)
+    act(() => openMeterDialog(row, "processState", () => Promise.reject(new Error("400"))))
     userEvent.click(screen.getByRole("button", {name: "Speichern"}))
     await screen.findByRole("alert")
 
-    act(() => editDialog(<div>Inhalt</div>, "Update INACTIVESINCE", () => Promise.resolve()))
+    act(() => openMeterDialog(row, "processState", () => Promise.resolve()))
     expect(screen.queryByRole("alert")).not.toBeInTheDocument()
+  })
+
+  it("does not keep an edit that was cancelled", async () => {
+    render(<MeterEditDialog/>)
+    act(() => openMeterDialog(row, "processState", () => Promise.resolve()))
+    userEvent.click(screen.getByLabelText("Warte auf Zustimmung"))
+    expect(screen.getByLabelText("Warte auf Zustimmung")).toBeChecked()
+
+    userEvent.click(screen.getByRole("button", {name: "Abbrechen"}))
+    act(() => openMeterDialog(row, "processState", () => Promise.resolve()))
+
+    await waitFor(() => expect(screen.getByLabelText("Registrierung noch nicht gestartet")).toBeChecked())
+    expect(screen.getByLabelText("Warte auf Zustimmung")).not.toBeChecked()
+  })
+
+  it("keeps its title and content while it fades out after Abbrechen", async () => {
+    render(<MeterEditDialog/>)
+    act(() => openMeterDialog(row, "processState", () => Promise.resolve()))
+
+    userEvent.click(screen.getByRole("button", {name: "Abbrechen"}))
+    expect(screen.getByText("Prozessstatus ändern")).toBeInTheDocument()
+    expect(screen.getByLabelText("Warte auf Zustimmung")).toBeInTheDocument()
+
+    await waitFor(() => expect(screen.queryByText("Prozessstatus ändern")).not.toBeInTheDocument())
+  })
+
+  it("names the dialog after the date it changes", () => {
+    render(<LocalizationProvider dateAdapter={AdapterMoment}><MeterEditDialog/></LocalizationProvider>)
+    act(() => openMeterDialog({...row, activeSince: Date.UTC(2026, 0, 15)}, "activeSince", () => Promise.resolve()))
+
+    expect(screen.getByText("Aktiv seit ändern")).toBeInTheDocument()
   })
 })
 
