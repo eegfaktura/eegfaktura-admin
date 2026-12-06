@@ -8,6 +8,8 @@ this changelog highlights the changes relevant for overview and operations.
 
 ## [Unreleased]
 
+## [1.8.0] – 2026-12-06
+
 ### Security
 - **React Router 7** (`react-router` 7.18.7, published 2026-11-24, MIT) instead of `react-router-dom` 6.30.6, which
   gets no further fixes. Closes GHSA-x8j4-g9rr-8j87 (ReDoS in route matching; only the tab that opens a
