@@ -8,6 +8,8 @@ this changelog highlights the changes relevant for overview and operations.
 
 ## [Unreleased]
 
+## [1.9.0] – 2026-12-13
+
 ### Added
 - **Support can change or delete a stored supply gap of a metering point** (platform#311, needs admin-backend and backend
   #311, backend#196): the metering point table of a member has a column "Lücken" ("TT.MM.JJJJ – TT.MM.JJJJ", separated by
