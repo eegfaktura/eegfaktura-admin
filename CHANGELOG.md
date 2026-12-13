@@ -8,6 +8,8 @@ this changelog highlights the changes relevant for overview and operations.
 
 ## [Unreleased]
 
+## [1.9.1] – 2026-12-13
+
 ### Fixed
 - **Supply-gap dialog shows the backend's own reason** (platform#310/#311, review finding 12): the error of a refused
   `/admin/master/update` carries the `message` the backend sent (needs admin-backend with #66; the text is kept in
