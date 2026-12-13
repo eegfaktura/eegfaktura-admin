@@ -1,0 +1,105 @@
+import {FC, useState} from "react";
+import {Alert, Box, Button, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, Typography} from "@mui/material";
+import {DatePicker} from "@mui/x-date-pickers";
+import moment from "moment";
+import {Gap, Metering} from "../../../model/eeg.model";
+
+const DAY = "YYYY-MM-DD"
+const SHOWN = "DD.MM.YYYY"
+const shown = (day: string) => moment(day, DAY).format(SHOWN)
+
+// The gaps of a metering point as the column shows them, "TT.MM.JJJJ – TT.MM.JJJJ" separated by " ; " (as the customer app)
+export const formatGaps = (gaps?: Gap[]): string =>
+  (gaps ?? []).map(g => `${shown(g.from)} – ${shown(g.to)}`).join(" ; ")
+
+// The admin-backend answers a refused change with the status of the backend; the service's error text starts with it
+export const gapErrorMessage = (e: unknown): string => {
+  const text = e instanceof Error ? e.message : String(e)
+  if (text.startsWith("400")) return "Ungültig: von nach bis oder Überschneidung mit einer anderen Lücke"
+  if (text.startsWith("404")) return "Lücke nicht gefunden – bitte neu laden"
+  return `Speichern fehlgeschlagen: ${text}`
+}
+
+const GapRow: FC<{gap: Gap, busy: boolean, onSave: (from: string, to: string) => void, onDelete: () => void}> =
+  ({gap, busy, onSave, onDelete}) => {
+    const [from, setFrom] = useState<moment.Moment | null>(moment(gap.from, DAY))
+    const [to, setTo] = useState<moment.Moment | null>(moment(gap.to, DAY))
+    const valid = !!from?.isValid() && !!to?.isValid() && !from.isAfter(to, "day")
+    const changed = !!from && !!to && (from.format(DAY) !== gap.from || to.format(DAY) !== gap.to)
+    const slot = {textField: {size: "small" as const, sx: {width: 170}}}
+
+    return (
+      <Box sx={{display: "flex", alignItems: "center", gap: 1, marginY: 1}}>
+        <DatePicker label="von" format={SHOWN} value={from} onChange={setFrom} slotProps={slot}/>
+        <DatePicker label="bis" format={SHOWN} value={to} onChange={setTo} slotProps={slot}/>
+        <Button disabled={busy || !changed || !valid}
+                onClick={() => onSave(from!.format(DAY), to!.format(DAY))}>Speichern</Button>
+        <Button color="error" disabled={busy} onClick={onDelete}>Löschen</Button>
+      </Box>
+    )
+  }
+
+// The supply gaps of one metering point: change or delete (no new gap). The calls return the metering point read back.
+export const GapDialog: FC<{
+  row?: Metering,
+  onClose: () => void,
+  onChange: (gapFrom: string, from: string, to: string) => Promise<unknown>,
+  onDelete: (gapFrom: string) => Promise<unknown>,
+}> = ({row, onClose, onChange, onDelete}) => {
+  const [error, setError] = useState<string>()
+  const [busy, setBusy] = useState(false)
+  const [confirm, setConfirm] = useState<Gap>()
+
+  const run = async (call: () => Promise<unknown>) => {
+    setBusy(true)
+    setError(undefined)
+    try {
+      await call()
+    } catch (e) {
+      setError(gapErrorMessage(e))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const gaps = row?.gaps ?? []
+  return (
+    <>
+      <Dialog open={!!row} onClose={onClose} maxWidth="md" fullWidth>
+        <DialogTitle>Versorgungslücken – {row?.meteringPoint}</DialogTitle>
+        <DialogContent>
+          <Typography variant="body2" color="text.secondary">
+            Nur korrigieren, wenn das Abmelde- oder Aktivierungsdatum beim Netzbetreiber nachweislich anders ist.
+          </Typography>
+          {error && <Alert severity="error" sx={{marginY: 1}}>{error}</Alert>}
+          {gaps.length === 0 && <Typography marginY={1}>Keine Lücken</Typography>}
+          {gaps.map(g => (
+            <GapRow key={`${g.from}_${g.to}`} gap={g} busy={busy}
+                    onSave={(from, to) => run(() => onChange(g.from, from, to))}
+                    onDelete={() => setConfirm(g)}/>
+          ))}
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={onClose}>Schließen</Button>
+        </DialogActions>
+      </Dialog>
+      <Dialog open={!!confirm} onClose={() => setConfirm(undefined)}>
+        <DialogTitle>Lücke löschen</DialogTitle>
+        <DialogContent>
+          <DialogContentText>
+            Lücke {confirm ? `${shown(confirm.from)} – ${shown(confirm.to)}` : ""} wirklich löschen? Werte in diesem
+            Zeitraum zählen danach wieder normal bzw. als L0.
+          </DialogContentText>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setConfirm(undefined)}>Abbrechen</Button>
+          <Button color="error" onClick={() => {
+            const gap = confirm!
+            setConfirm(undefined)
+            run(() => onDelete(gap.from))
+          }}>Löschen</Button>
+        </DialogActions>
+      </Dialog>
+    </>
+  )
+}

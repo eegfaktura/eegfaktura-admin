@@ -8,6 +8,13 @@ this changelog highlights the changes relevant for overview and operations.
 
 ## [Unreleased]
 
+### Added
+- **Support can change or delete a stored supply gap of a metering point** (platform#311, needs admin-backend and backend
+  #311, backend#196): the metering point table of a member has a column "Lücken" ("TT.MM.JJJJ – TT.MM.JJJJ", separated by
+  " ; "); a click opens the dialog "Versorgungslücken – <Zählpunkt>" with von/bis per gap, "Speichern" and "Löschen"
+  (after a confirmation). It sends `SUPPLYGAP` via `/admin/master/update`; a refused change (400, 404) is shown as a
+  readable message. No new gap can be added. Roll out after admin-backend and backend.
+
 ### Changed
 - **CI: the security scan restores the sbt cache** (shared `security-scan.yml`, synced from eegfaktura-testbench). Its
   "Build dependencies" job started sbt without a cache and fetched sbt and the build's plugins from Maven Central on every
