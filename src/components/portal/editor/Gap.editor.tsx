@@ -58,14 +58,15 @@ export const GapDialog: FC<{
   // counts the openings and closings: the result of a request for a dialog closed meanwhile is ignored
   const opening = useRef(0)
 
+  const meteringPoint = row?.meteringPoint
   useEffect(() => {
     opening.current++
-    if (row) {
+    if (meteringPoint) {
       setError(undefined)
       setBusy(false)
       setConfirmOpen(false)
     }
-  }, [row?.meteringPoint])
+  }, [meteringPoint])
   useEffect(() => { if (row) setKept(row) }, [row])
 
   const run = async (action: "change" | "delete", call: () => Promise<unknown>) => {
