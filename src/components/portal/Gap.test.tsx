@@ -1,5 +1,5 @@
 import React from "react";
-import {render, screen, waitFor, within, fireEvent} from "@testing-library/react";
+import {act, render, screen, waitFor, within, fireEvent} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import {LocalizationProvider} from "@mui/x-date-pickers";
 import {AdapterMoment} from "@mui/x-date-pickers/AdapterMoment";
@@ -132,8 +132,10 @@ describe("GapDialog", () => {
     expect(await screen.findByText("Versorgungslücken – AT0002")).toBeInTheDocument()
     expect(screen.getAllByRole("button", {name: "Löschen"})[0]).toBeEnabled()
     // ... and the late failure of the first request does not land in it
-    fail(new Error("404 Not Found"))
-    await new Promise(resolve => setTimeout(resolve, 20))
+    await act(async () => {
+      fail(new Error("404 Not Found"))
+      await first.catch(() => {})
+    })
     expect(screen.queryByRole("alert")).not.toBeInTheDocument()
     expect(screen.getAllByRole("button", {name: "Löschen"})[0]).toBeEnabled()
   })
