@@ -36,7 +36,7 @@ const setFrom = (value: string) => fireEvent.change(screen.getAllByLabelText("vo
 
 describe("formatGaps", () => {
   it("joins the gaps as in the customer app", () => {
-    expect(formatGaps(row.gaps)).toBe("01.03.2026 – 10.03.2026 ; 01.05.2026 – 02.05.2026")
+    expect(formatGaps(row.gaps)).toBe("01.03.2026 – 10.03.2026, 01.05.2026 – 02.05.2026")
   })
   it("is empty without gaps", () => {
     expect(formatGaps([])).toBe("")
@@ -176,7 +176,7 @@ describe("column Lücken", () => {
       updateMeter: vi.fn(),
     }
     render(<LocalizationProvider dateAdapter={AdapterMoment}><EegParticipantMeterComponent/></LocalizationProvider>)
-    expect(await screen.findByText("01.03.2026 – 10.03.2026 ; 01.05.2026 – 02.05.2026")).toBeInTheDocument()
+    expect(await screen.findByText("01.03.2026 – 10.03.2026, 01.05.2026 – 02.05.2026")).toBeInTheDocument()
     expect(screen.getAllByText("–").length).toBe(2)
   })
 

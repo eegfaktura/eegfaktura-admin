@@ -9,9 +9,9 @@ const DAY = "YYYY-MM-DD"
 const SHOWN = "DD.MM.YYYY"
 const shown = (day: string) => moment(day, DAY).format(SHOWN)
 
-// The gaps of a metering point as the column shows them, "TT.MM.JJJJ – TT.MM.JJJJ" separated by " ; " (as the customer app)
+// The gaps of a metering point as the column shows them, "TT.MM.JJJJ – TT.MM.JJJJ" separated by ", " (as the customer app and the Excel notes)
 export const formatGaps = (gaps?: Gap[]): string =>
-  (gaps ?? []).map(g => `${shown(g.from)} – ${shown(g.to)}`).join(" ; ")
+  (gaps ?? []).map(g => `${shown(g.from)} – ${shown(g.to)}`).join(", ")
 
 // The admin-backend answers a refused change with the status of the backend; the service's error text starts with it
 export const gapErrorMessage = (e: unknown, action: "change" | "delete" = "change"): string => {
