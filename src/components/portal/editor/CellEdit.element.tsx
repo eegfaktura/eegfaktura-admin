@@ -10,7 +10,8 @@ export const CellEditElement:FC<{params: GridRenderCellParams<EegParticipant | M
   return (
     <>
       <Box sx={{ display: 'flex', alignItems: 'center', width: '100%' }}>
-        <div style={{ width: "100%"}}>{params.formattedValue}</div>
+        <div style={{ width: "100%", minWidth: 0, overflow: "hidden", textOverflow: "ellipsis" }}
+             title={typeof params.formattedValue === "string" ? params.formattedValue : undefined}>{params.formattedValue}</div>
         <IconButton color="primary" sx={{ fontSize: "6px" }} aria-label={`${params.colDef.headerName ?? params.field} bearbeiten`} onClick={() => onStartEdit(params.row)}>
           <ModeEditRounded sx={{fontSize: "18px"}}/>
         </IconButton>

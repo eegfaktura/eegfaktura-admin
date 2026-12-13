@@ -169,6 +169,14 @@ export interface Metering {
   activationMode: 'ONLINE' | 'OFFLINE'
   enabled: boolean
   tenant?: string
+  // stored supply gaps (platform#310), ascending; the admin-backend sends [] without
+  gaps?: Gap[]
+}
+
+// A day range of a metering point without supply, days as YYYY-MM-DD
+export interface Gap {
+  from: string
+  to: string
 }
 
 export interface GridOperator {

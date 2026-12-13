@@ -1,6 +1,7 @@
 // Helpers of the tests (not part of the app; tsconfig.json leaves this file out like the tests).
 import {onTestFinished, vi} from "vitest";
 import {Api, EegService} from "./services/eeg.service";
+import {PortalService} from "./services/portal.service";
 
 // fetch answers every call with the status and the JSON body (vitest restores fetch after the test)
 export const answer = (status: number, body: unknown, statusText = "") => {
@@ -34,4 +35,11 @@ export const stubEegService = (service: Partial<EegService>) => {
   const before = Api.eegService;
   Api.eegService = service as EegService;
   onTestFinished(() => { Api.eegService = before; });
+};
+
+// the same for the PortalService (undefined until the app sets it up)
+export const stubPortalService = (service: Partial<PortalService>) => {
+  const before = Api.portalService;
+  Api.portalService = service as PortalService;
+  onTestFinished(() => { Api.portalService = before; });
 };

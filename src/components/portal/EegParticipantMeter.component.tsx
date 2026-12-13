@@ -1,4 +1,4 @@
-import {FC} from "react";
+import {FC, useState} from "react";
 import {Metering} from "../../model/eeg.model";
 import {Box} from "@mui/material";
 
@@ -9,6 +9,7 @@ import {useParticipantContext} from "./context/participant.context";
 import {CellEditElement} from "./editor/CellEdit.element";
 import {dayToEpochMs, formatDay} from "./editor/day";
 import {MeterEdit, MeterEditDialog, openMeterDialog} from "./editor/Meter.editor";
+import {GapDialog, formatGaps} from "./editor/Gap.editor";
 import {processStateLabel} from "../../model/displayLabels";
 
 const UPDATE_CLASS: Record<MeterEdit, string> = {
@@ -45,7 +46,15 @@ const EegParticipantMeterComponent: FC = () => {
 
   const apiRef = useGridApiRef()
 
-  const {selectedMeters, selectedParticipant} = useParticipantContext()
+  const {selectedMeters, selectedParticipant, updateMeter} = useParticipantContext()
+  const [gapMeter, setGapMeter] = useState<string>()
+
+  // the dialog changes or deletes one gap; the answer is the metering point read back, the row takes it over
+  const sendGap = (row: Metering, value: Record<string, any>) =>
+    Api.portalService.changeProcessState("SUPPLYGAP",
+      {tenant: row.tenant!, participantId: row.participantId, meteringPoint: row.meteringPoint, value})
+      .then(updated => updateMeter(updated))
+  const gapRow = selectedMeters?.find(m => m.meteringPoint === gapMeter)
 
   const columns: GridColDef<Metering>[] = [
     { field: 'meteringPoint', headerName: 'Zählpunkt', flex: 1.5},
@@ -69,6 +78,11 @@ const EegParticipantMeterComponent: FC = () => {
       renderCell: (params:GridRenderCellParams<Metering, string>) =>
         <MeterEditCell params={params} edit="inactiveSince"/>,
       valueFormatter: params => formatDay(params?.value)
+    },
+    { field: 'gaps', headerName: 'Lücken', flex: 1.2, sortable: false,
+      valueGetter: params => formatGaps(params.row.gaps),
+      renderCell: (params: GridRenderCellParams<Metering, string>) =>
+        <CellEditElement params={{...params, formattedValue: params.value || "–"}} onStartEdit={() => setGapMeter(params.row.meteringPoint)}/>
     },
   ];
 
@@ -101,6 +115,9 @@ const EegParticipantMeterComponent: FC = () => {
           getRowId={(row) => row.meteringPoint}
         />
         <MeterEditDialog />
+        <GapDialog row={gapRow} onClose={() => setGapMeter(undefined)}
+                   onChange={(gapFrom, from, to) => sendGap(gapRow!, {gapFrom, from, to})}
+                   onDelete={gapFrom => sendGap(gapRow!, {gapFrom})}/>
       </Box>
     </Box>
   )
