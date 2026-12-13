@@ -1,7 +1,7 @@
 import {AuthService} from "./auth.service";
 import {EegParticipant, Metering} from "../model/eeg.model";
 import {AdminUpdateData} from "../model/admin.model";
-import {APIError} from "./eeg.service";
+import {APIError} from "./api-error";
 
 const ADMIN_API_SERVER = import.meta.env.REACT_APP_ADMIN_SERVER_URL;
 const ENERGY_SERVER = import.meta.env.REACT_APP_ENERGY_SERVER_URL;
@@ -22,7 +22,7 @@ export class PortalService {
       let detail: string | undefined
       try {
         const message = (await response.json())?.message
-        if (typeof message === "string" && message.trim()) detail = message.trim()
+        if (typeof message === "string" && message.trim()) detail = message.trim().slice(0, 200)
       } catch {
         // no body or not JSON (older admin-backend): the status alone has to do
       }

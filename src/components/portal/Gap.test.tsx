@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import {LocalizationProvider} from "@mui/x-date-pickers";
 import {AdapterMoment} from "@mui/x-date-pickers/AdapterMoment";
 import {GapDialog, formatGaps, gapErrorMessage} from "./editor/Gap.editor";
-import {APIError} from "../../services/eeg.service";
+import {APIError} from "../../services/api-error";
 import EegParticipantMeterComponent from "./EegParticipantMeter.component";
 import {stubPortalService} from "../../testUtils";
 import {Metering} from "../../model/eeg.model";
@@ -73,6 +73,16 @@ describe("gapErrorMessage with the backend's text", () => {
   it("prefixes it when deleting", () => {
     expect(gapErrorMessage(new APIError(400, 400, "400", "Die Lücke reicht in einen aktiven Zeitraum"), "delete"))
       .toBe("Löschen fehlgeschlagen: Die Lücke reicht in einen aktiven Zeitraum")
+  })
+  it("ignores the text of other statuses (older backend, proxies)", () => {
+    expect(gapErrorMessage(new APIError(501, 501, "501", "Cound not handle the update request")))
+      .toBe("Diese Änderung kennt das Backend nicht – bitte Backend aktualisieren")
+    expect(gapErrorMessage(new APIError(500, 500, "500 Internal Server Error", "<html>boom</html>")))
+      .toBe("Speichern fehlgeschlagen: 500 Internal Server Error")
+  })
+  it("shows the same 404 text with and without a message, also when deleting", () => {
+    expect(gapErrorMessage(new APIError(404, 404, "404", "Lücke nicht gefunden – bitte neu laden"), "delete"))
+      .toBe(gapErrorMessage(new APIError(404, 404, "404"), "delete"))
   })
   it("falls back to the status when the body had no text", () => {
     expect(gapErrorMessage(new APIError(400, 400, "400 Bad Request"))).toBe("Ungültige Eingabe – bitte Zeitraum prüfen")

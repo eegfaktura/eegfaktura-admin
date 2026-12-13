@@ -2,7 +2,7 @@ import {PortalService} from "./portal.service";
 import {AuthService} from "./auth.service";
 import {AdminUpdateData} from "../model/admin.model";
 import {answer} from "../testUtils";
-import {APIError} from "./eeg.service";
+import {APIError} from "./api-error";
 
 // admin-backend answers a master-data update with the updated record, or with 400 when
 // the backend refused it (admin-backend 261005-ca13).
@@ -41,6 +41,12 @@ describe("PortalService master-data updates", () => {
     expect(e.status).toBe(400)
     expect(e.message).toBe("400 Bad Request")
     expect(e.detail).toBe("Überschneidung mit einer anderen Lücke")
+  })
+
+  it("cuts the message to 200 characters", async () => {
+    answer(400, {message: "x".repeat(300)})
+    const e = await service.changeProcessState("SUPPLYGAP", {...update}).catch(x => x)
+    expect(e.detail).toHaveLength(200)
   })
 
   it.each([[{error: "x"}], [{message: ""}], [{message: 5}], [undefined]])("has no detail for the body %j", async (body) => {
