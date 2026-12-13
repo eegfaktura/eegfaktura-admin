@@ -11,23 +11,13 @@ import {
   PontonRegisterResponse
 } from "../model/eeg.model";
 import {AuthService} from "./auth.service";
+import {APIError} from "./api-error";
 import {PortalService} from "./portal.service";
 import {BulkChangeService} from "./bulkchange.service";
 
 const ADMIN_API_SERVER = import.meta.env.REACT_APP_ADMIN_SERVER_URL;
 
-export class APIError extends Error {
-  status: number;
-  code: number;
-
-  constructor(status: number, code: number, message: string) {
-    super(message);
-    this.status = status;
-    this.code = code;
-
-    Object.setPrototypeOf(this, APIError.prototype);
-  }
-}
+export {APIError};
 
 // A failed answer as APIError: the admin-backend's {code, message}, otherwise code 500 and the status text.
 const toApiError = (response: Response, body: string): APIError => {

@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import {LocalizationProvider} from "@mui/x-date-pickers";
 import {AdapterMoment} from "@mui/x-date-pickers/AdapterMoment";
 import {GapDialog, formatGaps, gapErrorMessage} from "./editor/Gap.editor";
+import {APIError} from "../../services/api-error";
 import EegParticipantMeterComponent from "./EegParticipantMeter.component";
 import {stubPortalService} from "../../testUtils";
 import {Metering} from "../../model/eeg.model";
@@ -46,18 +47,48 @@ describe("formatGaps", () => {
 
 describe("gapErrorMessage", () => {
   it.each([
-    ["400 Bad Request", "Ungültig: von nach bis oder Überschneidung mit einer anderen Lücke"],
+    ["400 Bad Request", "Ungültige Eingabe – bitte Zeitraum prüfen"],
     ["404", "Lücke nicht gefunden – bitte neu laden"],
-    ["501", "Das Backend unterstützt das Ändern von Lücken noch nicht."],
+    ["501", "Diese Änderung kennt das Backend nicht – bitte Backend aktualisieren"],
     ["500 Internal Server Error", "Speichern fehlgeschlagen: 500 Internal Server Error"],
   ])("%s", (status, text) => expect(gapErrorMessage(new Error(status))).toBe(text))
 
   it.each([
     ["404", "Lücke nicht gefunden – bitte neu laden"],
-    ["501", "Das Backend unterstützt das Ändern von Lücken noch nicht."],
+    ["501", "Diese Änderung kennt das Backend nicht – bitte Backend aktualisieren"],
     ["400 Bad Request", "Löschen fehlgeschlagen: 400 Bad Request"],
     ["500 Internal Server Error", "Löschen fehlgeschlagen: 500 Internal Server Error"],
   ])("delete: %s", (status, text) => expect(gapErrorMessage(new Error(status), "delete")).toBe(text))
+})
+
+describe("gapErrorMessage with the backend's text", () => {
+  it("shows the text of a 400", () => {
+    expect(gapErrorMessage(new APIError(400, 400, "400 Bad Request", "Überschneidung mit einer anderen Lücke")))
+      .toBe("Überschneidung mit einer anderen Lücke")
+  })
+  it("shows the text of a 404 instead of the fixed one", () => {
+    expect(gapErrorMessage(new APIError(404, 404, "404", "Lücke nicht gefunden – bitte neu laden")))
+      .toBe("Lücke nicht gefunden – bitte neu laden")
+  })
+  it("prefixes it when deleting", () => {
+    expect(gapErrorMessage(new APIError(400, 400, "400", "Die Lücke reicht in einen aktiven Zeitraum"), "delete"))
+      .toBe("Löschen fehlgeschlagen: Die Lücke reicht in einen aktiven Zeitraum")
+  })
+  it("ignores the text of other statuses (older backend, proxies)", () => {
+    expect(gapErrorMessage(new APIError(501, 501, "501", "Cound not handle the update request")))
+      .toBe("Diese Änderung kennt das Backend nicht – bitte Backend aktualisieren")
+    expect(gapErrorMessage(new APIError(500, 500, "500 Internal Server Error", "<html>boom</html>")))
+      .toBe("Speichern fehlgeschlagen: 500 Internal Server Error")
+  })
+  it("shows the same 404 text with and without a message, also when deleting", () => {
+    expect(gapErrorMessage(new APIError(404, 404, "404", "Lücke nicht gefunden – bitte neu laden"), "delete"))
+      .toBe(gapErrorMessage(new APIError(404, 404, "404"), "delete"))
+  })
+  it("falls back to the status when the body had no text", () => {
+    expect(gapErrorMessage(new APIError(400, 400, "400 Bad Request"))).toBe("Ungültige Eingabe – bitte Zeitraum prüfen")
+    expect(gapErrorMessage(new APIError(501, 501, "501"))).toBe("Diese Änderung kennt das Backend nicht – bitte Backend aktualisieren")
+    expect(gapErrorMessage(new APIError(500, 500, "500 Internal Server Error"))).toBe("Speichern fehlgeschlagen: 500 Internal Server Error")
+  })
 })
 
 describe("GapDialog", () => {
@@ -164,7 +195,7 @@ describe("GapDialog", () => {
     setFrom("02.03.2026")
     await waitFor(() => expect(firstRow()).toBeEnabled())
     userEvent.click(firstRow())
-    expect(await screen.findByRole("alert")).toHaveTextContent("Ungültig: von nach bis oder Überschneidung mit einer anderen Lücke")
+    expect(await screen.findByRole("alert")).toHaveTextContent("Ungültige Eingabe – bitte Zeitraum prüfen")
   })
 })
 

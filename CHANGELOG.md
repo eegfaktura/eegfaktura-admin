@@ -8,6 +8,16 @@ this changelog highlights the changes relevant for overview and operations.
 
 ## [Unreleased]
 
+### Fixed
+- **Supply-gap dialog shows the backend's own reason** (platform#310/#311, review finding 12): the error of a refused
+  `/admin/master/update` carries the `message` the backend sent (needs admin-backend with #66; the text is kept in
+  `APIError.detail`, the error text stays "<status> <text>"). The dialog shows it instead of one fixed text for every 400
+  (e.g. overlap, gap reaching into an active period). Without a message (older admin-backend) the status decides: 404
+  "Lücke nicht gefunden – bitte neu laden", 400 "Ungültige Eingabe – bitte Zeitraum prüfen", 501 "Diese Änderung kennt das
+  Backend nicht – bitte Backend aktualisieren" (the former text "Das Backend unterstützt das Ändern von Lücken noch nicht."
+  was misleading). The message is used for 400 and 404 only, cut to 200 characters; other statuses use the fallbacks.
+  Other edit dialogs show the same texts as before. Deploy order: backend#199, admin-backend#66, admin#107.
+
 ## [1.9.0] – 2026-12-13
 
 ### Added

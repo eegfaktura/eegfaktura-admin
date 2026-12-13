@@ -1,6 +1,7 @@
 import {AuthService} from "./auth.service";
 import {EegParticipant, Metering} from "../model/eeg.model";
 import {AdminUpdateData} from "../model/admin.model";
+import {APIError} from "./api-error";
 
 const ADMIN_API_SERVER = import.meta.env.REACT_APP_ADMIN_SERVER_URL;
 const ENERGY_SERVER = import.meta.env.REACT_APP_ENERGY_SERVER_URL;
@@ -14,9 +15,18 @@ export class PortalService {
     return this.authService.getToken()
   }
 
-  private handleErrors(response: Response) {
+  // The error text stays "<status> <statusText>" (the edit dialogs show it); the backend's own
+  // message, when admin-backend forwards one as {"message": ...}, travels along as `detail`.
+  private async handleErrors(response: Response) {
     if (!response.ok) {
-      throw Error(`${response.status} ${response.statusText}`.trim());
+      let detail: string | undefined
+      try {
+        const message = (await response.json())?.message
+        if (typeof message === "string" && message.trim()) detail = message.trim().slice(0, 200)
+      } catch {
+        // no body or not JSON (older admin-backend): the status alone has to do
+      }
+      throw new APIError(response.status, response.status, `${response.status} ${response.statusText}`.trim(), detail);
     }
     return response;
   }

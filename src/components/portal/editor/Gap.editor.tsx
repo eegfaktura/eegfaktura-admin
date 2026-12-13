@@ -4,6 +4,7 @@ import {DatePicker} from "@mui/x-date-pickers";
 import moment from "moment";
 import {Gap, Metering} from "../../../model/eeg.model";
 import {saveFailedMessage} from "../../../services/portal.service";
+import {APIError} from "../../../services/api-error";
 
 const DAY = "YYYY-MM-DD"
 const SHOWN = "DD.MM.YYYY"
@@ -13,13 +14,18 @@ const shown = (day: string) => moment(day, DAY).format(SHOWN)
 export const formatGaps = (gaps?: Gap[]): string =>
   (gaps ?? []).map(g => `${shown(g.from)} – ${shown(g.to)}`).join(", ")
 
-// The admin-backend answers a refused change with the status of the backend; the service's error text starts with it
+// The admin-backend answers a refused change with the status of the backend and, since admin-backend#66, its
+// display text as {"message": ...} (APIError.detail). Only for 400 and 404 is that a German display text (backend#199);
+// other statuses (older backend, proxies) and answers without a text are decided by the status.
+// 501 now only means the backend does not know the update class, i.e. it is older than this dialog.
 export const gapErrorMessage = (e: unknown, action: "change" | "delete" = "change"): string => {
+  if (e instanceof APIError && e.detail && e.status === 404) return e.detail
+  if (e instanceof APIError && e.detail && e.status === 400) return action === "delete" ? `Löschen fehlgeschlagen: ${e.detail}` : e.detail
   const text = e instanceof Error ? e.message : String(e)
   if (text.startsWith("404")) return "Lücke nicht gefunden – bitte neu laden"
-  if (text.startsWith("501")) return "Das Backend unterstützt das Ändern von Lücken noch nicht."
+  if (text.startsWith("501")) return "Diese Änderung kennt das Backend nicht – bitte Backend aktualisieren"
   if (action === "delete") return `Löschen fehlgeschlagen: ${text}`
-  if (text.startsWith("400")) return "Ungültig: von nach bis oder Überschneidung mit einer anderen Lücke"
+  if (text.startsWith("400")) return "Ungültige Eingabe – bitte Zeitraum prüfen"
   return saveFailedMessage(e)
 }
 
