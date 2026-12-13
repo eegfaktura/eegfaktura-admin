@@ -5,7 +5,7 @@ import {LocalizationProvider} from "@mui/x-date-pickers";
 import {AdapterMoment} from "@mui/x-date-pickers/AdapterMoment";
 import {GapDialog, formatGaps, gapErrorMessage} from "./editor/Gap.editor";
 import EegParticipantMeterComponent from "./EegParticipantMeter.component";
-import {Api} from "../../services/eeg.service";
+import {stubPortalService} from "../../testUtils";
 import {Metering} from "../../model/eeg.model";
 
 const row = {tenant: "TE100002", participantId: "p1", meteringPoint: "AT0001",
@@ -48,9 +48,16 @@ describe("gapErrorMessage", () => {
   it.each([
     ["400 Bad Request", "Ungültig: von nach bis oder Überschneidung mit einer anderen Lücke"],
     ["404", "Lücke nicht gefunden – bitte neu laden"],
-    ["501", "Speichern fehlgeschlagen: 501"],
+    ["501", "Das Backend unterstützt das Ändern von Lücken noch nicht."],
     ["500 Internal Server Error", "Speichern fehlgeschlagen: 500 Internal Server Error"],
   ])("%s", (status, text) => expect(gapErrorMessage(new Error(status))).toBe(text))
+
+  it.each([
+    ["404", "Lücke nicht gefunden – bitte neu laden"],
+    ["501", "Das Backend unterstützt das Ändern von Lücken noch nicht."],
+    ["400 Bad Request", "Löschen fehlgeschlagen: 400 Bad Request"],
+    ["500 Internal Server Error", "Löschen fehlgeschlagen: 500 Internal Server Error"],
+  ])("delete: %s", (status, text) => expect(gapErrorMessage(new Error(status), "delete")).toBe(text))
 })
 
 describe("GapDialog", () => {
@@ -79,6 +86,7 @@ describe("GapDialog", () => {
     await waitFor(() => expect(firstRow()).toBeEnabled())
     userEvent.click(firstRow())
     await waitFor(() => expect(onChange).toHaveBeenCalledWith("2026-03-01", "2026-03-02", "2026-03-10"))
+    await waitFor(() => expect(firstRow()).toBeEnabled())
   })
 
   it("deletes only after the confirmation", async () => {
@@ -90,6 +98,7 @@ describe("GapDialog", () => {
     expect(confirm).toHaveTextContent("Lücke 01.05.2026 – 02.05.2026 wirklich löschen?")
     userEvent.click(within(screen.getByRole("dialog", {name: "Lücke löschen"})).getByRole("button", {name: "Löschen"}))
     await waitFor(() => expect(onDelete).toHaveBeenCalledWith("2026-05-01"))
+    await waitFor(() => expect(screen.getAllByRole("button", {name: "Löschen"})[0]).toBeEnabled())
   })
 
   it("shows the readable message of a refused change", async () => {
@@ -97,6 +106,55 @@ describe("GapDialog", () => {
     userEvent.click(screen.getAllByRole("button", {name: "Löschen"})[0])
     userEvent.click(within(await screen.findByRole("dialog", {name: "Lücke löschen"})).getByRole("button", {name: "Löschen"}))
     expect(await screen.findByRole("alert")).toHaveTextContent("Lücke nicht gefunden – bitte neu laden")
+  })
+
+  it("names a failed delete as such", async () => {
+    dialog({onDelete: () => Promise.reject(new Error("500 Internal Server Error"))})
+    userEvent.click(screen.getAllByRole("button", {name: "Löschen"})[0])
+    userEvent.click(within(await screen.findByRole("dialog", {name: "Lücke löschen"})).getByRole("button", {name: "Löschen"}))
+    expect(await screen.findByRole("alert")).toHaveTextContent("Löschen fehlgeschlagen: 500 Internal Server Error")
+  })
+
+  it("starts a new opening without the error of the last one, and ignores the result of a request for a closed one", async () => {
+    let fail: (e: Error) => void = () => {}
+    const first = new Promise<void>((_, reject) => { fail = reject })
+    const other = {...row, meteringPoint: "AT0002"} as Metering
+    const props = {onClose: () => {}, onChange: () => Promise.resolve(), onDelete: () => first}
+    const ui = (r?: Metering) => <LocalizationProvider dateAdapter={AdapterMoment}><GapDialog row={r} {...props}/></LocalizationProvider>
+    const {rerender} = render(ui(row))
+    userEvent.click(screen.getAllByRole("button", {name: "Löschen"})[0])
+    userEvent.click(within(await screen.findByRole("dialog", {name: "Lücke löschen"})).getByRole("button", {name: "Löschen"}))
+    await waitFor(() => expect(screen.getAllByRole("button", {name: "Löschen"})[0]).toBeDisabled())
+
+    // closed while the request is pending, another metering point opened: its dialog starts clean ...
+    rerender(ui(undefined))
+    rerender(ui(other))
+    expect(await screen.findByText("Versorgungslücken – AT0002")).toBeInTheDocument()
+    expect(screen.getAllByRole("button", {name: "Löschen"})[0]).toBeEnabled()
+    // ... and the late failure of the first request does not land in it
+    fail(new Error("404 Not Found"))
+    await new Promise(resolve => setTimeout(resolve, 20))
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument()
+    expect(screen.getAllByRole("button", {name: "Löschen"})[0]).toBeEnabled()
+  })
+
+  it("keeps title and gaps while the dialog fades out", async () => {
+    const {rerender} = dialog()
+    rerender(<LocalizationProvider dateAdapter={AdapterMoment}>
+      <GapDialog row={undefined} onClose={() => {}} onChange={() => Promise.resolve()} onDelete={() => Promise.resolve()}/>
+    </LocalizationProvider>)
+    expect(screen.getByText("Versorgungslücken – AT0001")).toBeInTheDocument()
+    expect(screen.queryByText("Keine Lücken")).not.toBeInTheDocument()
+    await waitFor(() => expect(screen.queryByText("Versorgungslücken – AT0001")).not.toBeInTheDocument())
+  })
+
+  it("keeps the range in the confirmation while it fades out", async () => {
+    dialog()
+    userEvent.click(screen.getAllByRole("button", {name: "Löschen"})[1])
+    const confirm = within(await screen.findByRole("dialog", {name: "Lücke löschen"}))
+    userEvent.click(confirm.getByRole("button", {name: "Abbrechen"}))
+    expect(screen.getByText(/Lücke 01\.05\.2026 – 02\.05\.2026 wirklich löschen/)).toBeInTheDocument()
+    await waitFor(() => expect(screen.queryByText(/wirklich löschen/)).not.toBeInTheDocument())
   })
 
   it("shows the message for an invalid change", async () => {
@@ -123,7 +181,7 @@ describe("column Lücken", () => {
   it("sends the delete of a gap as SUPPLYGAP with the existing from only, and takes the answer over", async () => {
     const answer = {...row, gaps: [row.gaps![0]]}
     const send = vi.fn().mockResolvedValue(answer)
-    Api.portalService = {changeProcessState: send} as any
+    stubPortalService({changeProcessState: send})
     context.value = {selectedParticipant: {}, selectedMeters: [row], updateMeter: vi.fn()}
     render(<LocalizationProvider dateAdapter={AdapterMoment}><EegParticipantMeterComponent/></LocalizationProvider>)
     userEvent.click(await screen.findByRole("button", {name: "Lücken bearbeiten"}))
@@ -132,5 +190,6 @@ describe("column Lücken", () => {
     await waitFor(() => expect(send).toHaveBeenCalledWith("SUPPLYGAP",
       {tenant: "TE100002", participantId: "p1", meteringPoint: "AT0001", value: {gapFrom: "2026-05-01"}}))
     await waitFor(() => expect(context.value.updateMeter).toHaveBeenCalledWith(answer))
+    await waitFor(() => expect(screen.getAllByRole("button", {name: "Löschen"})[0]).toBeEnabled())
   })
 })

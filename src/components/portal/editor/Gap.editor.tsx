@@ -1,8 +1,9 @@
-import {FC, useState} from "react";
+import {FC, useEffect, useRef, useState} from "react";
 import {Alert, Box, Button, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, Typography} from "@mui/material";
 import {DatePicker} from "@mui/x-date-pickers";
 import moment from "moment";
 import {Gap, Metering} from "../../../model/eeg.model";
+import {saveFailedMessage} from "../../../services/portal.service";
 
 const DAY = "YYYY-MM-DD"
 const SHOWN = "DD.MM.YYYY"
@@ -13,11 +14,13 @@ export const formatGaps = (gaps?: Gap[]): string =>
   (gaps ?? []).map(g => `${shown(g.from)} – ${shown(g.to)}`).join(" ; ")
 
 // The admin-backend answers a refused change with the status of the backend; the service's error text starts with it
-export const gapErrorMessage = (e: unknown): string => {
+export const gapErrorMessage = (e: unknown, action: "change" | "delete" = "change"): string => {
   const text = e instanceof Error ? e.message : String(e)
-  if (text.startsWith("400")) return "Ungültig: von nach bis oder Überschneidung mit einer anderen Lücke"
   if (text.startsWith("404")) return "Lücke nicht gefunden – bitte neu laden"
-  return `Speichern fehlgeschlagen: ${text}`
+  if (text.startsWith("501")) return "Das Backend unterstützt das Ändern von Lücken noch nicht."
+  if (action === "delete") return `Löschen fehlgeschlagen: ${text}`
+  if (text.startsWith("400")) return "Ungültig: von nach bis oder Überschneidung mit einer anderen Lücke"
+  return saveFailedMessage(e)
 }
 
 const GapRow: FC<{gap: Gap, busy: boolean, onSave: (from: string, to: string) => void, onDelete: () => void}> =
@@ -49,24 +52,42 @@ export const GapDialog: FC<{
   const [error, setError] = useState<string>()
   const [busy, setBusy] = useState(false)
   const [confirm, setConfirm] = useState<Gap>()
+  const [confirmOpen, setConfirmOpen] = useState(false)
+  // closed while the dialog fades out: the row stays until it is gone (onExited), as in Meter.editor
+  const [kept, setKept] = useState<Metering>()
+  // counts the openings and closings: the result of a request for a dialog closed meanwhile is ignored
+  const opening = useRef(0)
 
-  const run = async (call: () => Promise<unknown>) => {
+  useEffect(() => {
+    opening.current++
+    if (row) {
+      setError(undefined)
+      setBusy(false)
+      setConfirmOpen(false)
+    }
+  }, [row?.meteringPoint])
+  useEffect(() => { if (row) setKept(row) }, [row])
+
+  const run = async (action: "change" | "delete", call: () => Promise<unknown>) => {
+    const owner = opening.current
     setBusy(true)
     setError(undefined)
     try {
       await call()
     } catch (e) {
-      setError(gapErrorMessage(e))
+      if (owner === opening.current) setError(gapErrorMessage(e, action))
     } finally {
-      setBusy(false)
+      if (owner === opening.current) setBusy(false)
     }
   }
 
-  const gaps = row?.gaps ?? []
+  const shownRow = row ?? kept
+  const gaps = shownRow?.gaps ?? []
   return (
     <>
-      <Dialog open={!!row} onClose={onClose} maxWidth="md" fullWidth>
-        <DialogTitle>Versorgungslücken – {row?.meteringPoint}</DialogTitle>
+      <Dialog open={!!row} onClose={onClose} maxWidth="md" fullWidth
+              TransitionProps={{onExited: () => { if (!row) setKept(undefined) }}}>
+        <DialogTitle>Versorgungslücken – {shownRow?.meteringPoint}</DialogTitle>
         <DialogContent>
           <Typography variant="body2" color="text.secondary">
             Nur korrigieren, wenn das Abmelde- oder Aktivierungsdatum beim Netzbetreiber nachweislich anders ist.
@@ -75,15 +96,15 @@ export const GapDialog: FC<{
           {gaps.length === 0 && <Typography marginY={1}>Keine Lücken</Typography>}
           {gaps.map(g => (
             <GapRow key={`${g.from}_${g.to}`} gap={g} busy={busy}
-                    onSave={(from, to) => run(() => onChange(g.from, from, to))}
-                    onDelete={() => setConfirm(g)}/>
+                    onSave={(from, to) => run("change", () => onChange(g.from, from, to))}
+                    onDelete={() => { setConfirm(g); setConfirmOpen(true) }}/>
           ))}
         </DialogContent>
         <DialogActions>
           <Button onClick={onClose}>Schließen</Button>
         </DialogActions>
       </Dialog>
-      <Dialog open={!!confirm} onClose={() => setConfirm(undefined)}>
+      <Dialog open={confirmOpen} onClose={() => setConfirmOpen(false)}>
         <DialogTitle>Lücke löschen</DialogTitle>
         <DialogContent>
           <DialogContentText>
@@ -92,11 +113,11 @@ export const GapDialog: FC<{
           </DialogContentText>
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => setConfirm(undefined)}>Abbrechen</Button>
+          <Button onClick={() => setConfirmOpen(false)}>Abbrechen</Button>
           <Button color="error" onClick={() => {
             const gap = confirm!
-            setConfirm(undefined)
-            run(() => onDelete(gap.from))
+            setConfirmOpen(false)
+            run("delete", () => onDelete(gap.from))
           }}>Löschen</Button>
         </DialogActions>
       </Dialog>
