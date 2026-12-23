@@ -41,6 +41,8 @@ export interface BulkRule {
   source?: "PARTICIPANT_NUMBER";
   prefix?: string;
   suffix?: string;
+  // COPY only: leading zeros up to this many digits (2–10, platform#318)
+  padLength?: number;
   condition: BulkCondition;
   conditionValue?: string;
   direction?: BulkDirection;

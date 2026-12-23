@@ -14,7 +14,7 @@ describe("texts of the codes", () => {
     expect(ERROR_TEXTS[c].long.length).toBeGreaterThan(ERROR_TEXTS[c].short.length);
   });
 
-  it.each(codes("H", 10))("hint %s has a short and a long text", c => {
+  it.each(codes("H", 11))("hint %s has a short and a long text", c => {
     expect(HINT_TEXTS[c].short).not.toBe("");
     expect(HINT_TEXTS[c].long.length).toBeGreaterThan(HINT_TEXTS[c].short.length);
   });
@@ -63,6 +63,11 @@ describe("ruleSummary", () => {
       .toMatch(/— Zählpunkttarif \(Verbrauch\): Wert setzen „Bezug“, alle$/);
     expect(ruleSummary({field: "PARTICIPANT_TARIFF", action: "CLEAR", condition: "EMPTY"}, c, tariffs))
       .toMatch(/— Mitgliedstarif: kein Tarif, nur wo leer$/);
+  });
+
+  it("names the padding of the member number", () => {
+    expect(ruleSummary({field: "MANDATE_REFERENCE", action: "COPY", source: "PARTICIPANT_NUMBER", prefix: "MIT", padLength: 4, condition: "ALL"}, c, null))
+      .toMatch(/„MIT‹Mitgliedsnummer, 4 Stellen›“, alle$/);
   });
 });
 

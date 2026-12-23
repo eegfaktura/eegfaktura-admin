@@ -17,6 +17,13 @@ export const actionsFor = (field: BulkField): BulkAction[] =>
   field === "MANDATE_REFERENCE" ? ["COPY", "FROM_FILE", "CLEAR"]
     : field === "MANDATE_DATE" ? ["SET", "FROM_FILE", "CLEAR"] : ["SET", "CLEAR"];
 
+// The lengths "Mitgliedsnummer übernehmen" can pad to (backend BulkMinPadLength–BulkMaxPadLength); 0 = as stored.
+export const PAD_LENGTHS = [0, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+
+// The member number as backend writes it: digits only get leading zeros up to length, anything else stays.
+export const padNumber = (number: string, length: number): string =>
+  /^[0-9]+$/.test(number) ? number.padStart(length, "0") : number;
+
 // What a value of the field is: drives the input of "Wert setzen" and of "nur wo gleich …".
 export type ValueKind = "debitType" | "text" | "date" | "tariff";
 
@@ -40,6 +47,8 @@ export interface RuleForm {
   value: string;
   prefix: string;
   suffix: string;
+  // COPY: pad the member number with leading zeros to this many digits; 0 = as stored
+  padLength: number;
   condition: BulkCondition;
   conditionValue: string;
   direction: BulkDirection | "";
@@ -48,7 +57,7 @@ export interface RuleForm {
 }
 
 export const initialForm = (field: BulkField = "DEBIT_TYPE"): RuleForm => ({
-  field, action: actionsFor(field)[0], value: "", prefix: "", suffix: "",
+  field, action: actionsFor(field)[0], value: "", prefix: "", suffix: "", padLength: 0,
   condition: "ALL", conditionValue: "", direction: "", fileValues: null,
 });
 
@@ -109,6 +118,7 @@ export function buildRule(f: RuleForm): BulkRule {
     rule.source = "PARTICIPANT_NUMBER";
     if (f.prefix) rule.prefix = f.prefix;
     if (f.suffix) rule.suffix = f.suffix;
+    if (f.padLength) rule.padLength = f.padLength;
   }
   if (f.action === "FROM_FILE" && f.fileValues) rule.values = f.fileValues;
   if (f.condition === "EQUALS") rule.conditionValue = f.conditionValue.trim();

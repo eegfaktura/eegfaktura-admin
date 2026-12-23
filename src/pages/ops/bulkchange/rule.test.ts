@@ -1,4 +1,4 @@
-import {actionsFor, buildRule, FIELDS, formProblems, initialForm, RuleForm, tariffOptions, valueKind} from "./rule";
+import {actionsFor, buildRule, FIELDS, formProblems, initialForm, padNumber, RuleForm, tariffOptions, valueKind} from "./rule";
 import {todayIso} from "../format";
 import {BulkTariff} from "../../../services/bulkchange.service";
 import tariffFixture from "../../../services/__fixtures__/bulkchange/tariffs.response.json";
@@ -52,6 +52,20 @@ describe("buildRule", () => {
   it("copy sends the source and the texts around it as typed", () => {
     expect(buildRule({...initialForm("MANDATE_REFERENCE"), prefix: "L-", suffix: "/A"}))
       .toEqual({field: "MANDATE_REFERENCE", action: "COPY", source: "PARTICIPANT_NUMBER", prefix: "L-", suffix: "/A", condition: "ALL"});
+  });
+
+  it("copy sends padLength only when padding", () => {
+    expect(buildRule({...initialForm("MANDATE_REFERENCE"), prefix: "MIT", padLength: 4}))
+      .toEqual({field: "MANDATE_REFERENCE", action: "COPY", source: "PARTICIPANT_NUMBER", prefix: "MIT", padLength: 4, condition: "ALL"});
+    expect(buildRule({...initialForm("DEBIT_TYPE"), value: "CORE", padLength: 4})).not.toHaveProperty("padLength");
+  });
+
+  it("padNumber pads digits only, like backend", () => {
+    expect(padNumber("7", 4)).toBe("0007");
+    expect(padNumber("12345", 4)).toBe("12345");
+    expect(padNumber("A7", 4)).toBe("A7");
+    expect(padNumber(" 7", 4)).toBe(" 7");
+    expect(padNumber("7", 0)).toBe("7");
   });
 
   it("the metering point tariff carries the direction", () => {

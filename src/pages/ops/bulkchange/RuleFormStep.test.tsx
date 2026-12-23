@@ -54,6 +54,15 @@ describe("RuleFormStep", () => {
     expect(screen.queryByLabelText("Text davor (optional)")).toBeNull();
   });
 
+  it("mandate reference: the member number can be padded with zeros, the example shows it", () => {
+    render(<Harness field="MANDATE_REFERENCE"/>);
+    fireEvent.change(screen.getByLabelText("Text davor (optional)"), {target: {value: "MIT"}});
+    expect(screen.getByText(/Beispiel: „MIT7“/)).toBeInTheDocument();
+    expect(options("Mitgliedsnummer auffüllen")[0]).toBe("nein, wie gespeichert");
+    choose("Mitgliedsnummer auffüllen", "auf 4 Stellen mit Nullen");
+    expect(screen.getByText(/Beispiel: „MIT0007“/)).toBeInTheDocument();
+  });
+
   it("tariffs can be set to 'kein Tarif'; the metering point tariff asks for the direction", () => {
     render(<Harness/>);
     choose("Feld", "Mitgliedstarif");
