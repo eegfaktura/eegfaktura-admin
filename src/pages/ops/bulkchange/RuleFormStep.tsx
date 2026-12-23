@@ -1,7 +1,7 @@
 import React, {Dispatch, FC, SetStateAction} from "react";
 import {MenuItem, Stack, TextField, Typography} from "@mui/material";
 import {BulkDirection, BulkTariff} from "../../../services/bulkchange.service";
-import {actionsFor, CONDITIONS, DEBIT_TYPES, DIRECTIONS, FIELDS, formProblems, RuleForm, tariffOptions, valueKind, initialForm} from "./rule";
+import {actionsFor, CONDITIONS, DEBIT_TYPES, DIRECTIONS, FIELDS, formProblems, PAD_LENGTHS, padNumber, RuleForm, tariffOptions, valueKind, initialForm} from "./rule";
 import {todayIso} from "../format";
 import {ACTION_LABELS, clearLabel, CONDITION_LABELS, DEBIT_TYPE_LABELS, DIRECTION_LABELS, FIELD_LABELS, tariffLabel} from "./texts";
 import FileValuesInput from "./FileValuesInput";
@@ -63,7 +63,7 @@ const RuleFormStep: FC<{
           {FIELDS.map(f => <MenuItem key={f} value={f}>{FIELD_LABELS[f]}</MenuItem>)}
         </TextField>
         <TextField select disabled={disabled} label="Aktion" value={form.action} fullWidth
-                   onChange={e => set({action: e.target.value as RuleForm["action"], value: "", prefix: "", suffix: "", fileValues: null})}>
+                   onChange={e => set({action: e.target.value as RuleForm["action"], value: "", prefix: "", suffix: "", padLength: 0, fileValues: null})}>
           {actionsFor(form.field).map(a => (
             <MenuItem key={a} value={a}>{a === "CLEAR" ? clearLabel(form.field) : ACTION_LABELS[a]}</MenuItem>
           ))}
@@ -85,9 +85,14 @@ const RuleFormStep: FC<{
             <TextField disabled={disabled} label="Text davor (optional)" value={form.prefix} onChange={e => set({prefix: e.target.value})}/>
             <Typography>+ Mitgliedsnummer +</Typography>
             <TextField disabled={disabled} label="Text danach (optional)" value={form.suffix} onChange={e => set({suffix: e.target.value})}/>
+            <TextField select disabled={disabled} label="Mitgliedsnummer auffüllen" value={form.padLength} sx={{minWidth: 220}}
+                       onChange={e => set({padLength: Number(e.target.value)})}>
+              {PAD_LENGTHS.map(n => <MenuItem key={n} value={n}>{n ? `auf ${n} Stellen mit Nullen` : "nein, wie gespeichert"}</MenuItem>)}
+            </TextField>
           </Stack>
           <Typography variant="body2" color="text.secondary">
-            Beispiel: „{form.prefix}135{form.suffix}“. Gültig sind höchstens 35 Zeichen aus Buchstaben, Ziffern,
+            Beispiel: „{form.prefix}{padNumber("7", form.padLength)}{form.suffix}“ für Mitgliedsnummer 7. Aufgefüllt werden nur
+            Nummern aus Ziffern; andere bleiben, wie sie sind (Hinweis H11). Gültig sind höchstens 35 Zeichen aus Buchstaben, Ziffern,
             Leerzeichen (nicht am Anfang oder Ende) und + ? / - : ( ) . , ' — sonst Fehler F1 in der Vorschau.
           </Typography>
         </Stack>

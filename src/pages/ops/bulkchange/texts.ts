@@ -1,7 +1,7 @@
 import {BulkAction, BulkChangeError, BulkClass, BulkCommunity, BulkCondition, BulkDirection, BulkField, BulkRule, BulkTariff} from "../../../services/bulkchange.service";
 import {num} from "../format";
 
-// German texts of the bulk change page. backend sends codes (classes, F1–F8, H1–H10, L1–L3, skip reasons,
+// German texts of the bulk change page. backend sends codes (classes, F1–F8, H1–H11, L1–L3, skip reasons,
 // error codes 6100–6107); the texts belong to admin (konzept-massenaenderungen.md, Fachliche Logik 7 and 8).
 
 export const FIELD_LABELS: Record<BulkField, string> = {
@@ -60,7 +60,7 @@ export function ruleSummary(rule: BulkRule, c: BulkCommunity, tariffs: BulkTarif
   const field = FIELD_LABELS[rule.field] + (rule.direction ? ` (${DIRECTION_LABELS[rule.direction]})` : "");
   const action = rule.action === "CLEAR" ? clearLabel(rule.field) : ACTION_LABELS[rule.action];
   const value = rule.action === "SET" ? ` „${valueText(rule.field, rule.value ?? "", tariffs)}“`
-    : rule.action === "COPY" ? ` „${rule.prefix ?? ""}‹Mitgliedsnummer›${rule.suffix ?? ""}“`
+    : rule.action === "COPY" ? ` „${rule.prefix ?? ""}‹Mitgliedsnummer${rule.padLength ? `, ${rule.padLength} Stellen` : ""}›${rule.suffix ?? ""}“`
       : rule.action === "FROM_FILE" ? ` (${num(rule.values?.length ?? 0)} Zeilen)` : "";
   const condition = rule.condition === "EQUALS"
     ? `nur wo gleich „${valueText(rule.field, rule.conditionValue ?? "", tariffs)}“` : CONDITION_LABELS[rule.condition];
@@ -105,6 +105,7 @@ export const HINT_TEXTS: Record<string, CodeText> = {
   H8: {short: "dritter USt-Satz", long: "Der USt-Satz der Beitrittsgebühr ist weder 0 % noch in der Gemeinschaft schon verwendet: Ein dritter USt-Satz auf einer Rechnung bricht die Abrechnung ab."},
   H9: {short: "kein Tarif", long: "Kein Tarif: Preis und Beitrittsgebühr fehlen in der Abrechnung."},
   H10: {short: "Leerzeichen", long: "Die Mandatsreferenz enthält Leerzeichen. SEPA erlaubt sie, aber nicht jede Bank nimmt sie an – mit der Bank der Gemeinschaft klären."},
+  H11: {short: "nicht aufgefüllt", long: "Die Mitgliedsnummer enthält nicht nur Ziffern und wurde nicht mit Nullen aufgefüllt, sondern so übernommen, wie sie gespeichert ist."},
 };
 
 export const RUN_HINT_TEXTS: Record<string, string> = {
