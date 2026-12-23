@@ -85,11 +85,11 @@ const RuleFormStep: FC<{
             <TextField disabled={disabled} label="Text davor (optional)" value={form.prefix} onChange={e => set({prefix: e.target.value})}/>
             <Typography>+ Mitgliedsnummer +</Typography>
             <TextField disabled={disabled} label="Text danach (optional)" value={form.suffix} onChange={e => set({suffix: e.target.value})}/>
-            <TextField select disabled={disabled} label="Mitgliedsnummer auffüllen" value={form.padLength} sx={{minWidth: 220}}
-                       onChange={e => set({padLength: Number(e.target.value)})}>
-              {PAD_LENGTHS.map(n => <MenuItem key={n} value={n}>{n ? `auf ${n} Stellen mit Nullen` : "nein, wie gespeichert"}</MenuItem>)}
-            </TextField>
           </Stack>
+          <TextField select disabled={disabled} label="Mitgliedsnummer auffüllen" value={form.padLength} sx={{maxWidth: 320}}
+                     onChange={e => set({padLength: Number(e.target.value)})}>
+            {PAD_LENGTHS.map(n => <MenuItem key={n} value={n}>{n ? `auf ${n} Stellen mit Nullen` : "nein, wie gespeichert"}</MenuItem>)}
+          </TextField>
           <Typography variant="body2" color="text.secondary">
             Beispiel: „{form.prefix}{padNumber("7", form.padLength)}{form.suffix}“ für Mitgliedsnummer 7. Aufgefüllt werden nur
             Nummern aus Ziffern; andere bleiben, wie sie sind (Hinweis H11). Gültig sind höchstens 35 Zeichen aus Buchstaben, Ziffern,
