@@ -19,9 +19,8 @@ const service = (accounts: AccountView[], calls: Partial<EegService> = {}) => {
     removeAccount: vi.fn(async () => undefined),
     lockAccount: vi.fn(async () => undefined),
     updateAccount: vi.fn(async () => undefined),
-    ...calls,
   }
-  Api.eegService = api as unknown as EegService
+  Api.eegService = {...api, ...calls} as unknown as EegService
   return api
 }
 
@@ -189,7 +188,7 @@ describe("search over all communities (platform#326)", () => {
   })
 
   it("says when there are more accounts, or why the search failed", async () => {
-    const api = service([], {})
+    const api = service([])
     api.searchAccounts.mockResolvedValueOnce({accounts: [account("bernd")], more: true})
     await search("bernd")
     expect(await screen.findByText(/mehr als 1 Treffer/)).toBeInTheDocument()
