@@ -1,5 +1,6 @@
 import {
   AccountResult,
+  AccountSearch,
   AccountUser,
   AccountView,
   EegMember,
@@ -103,13 +104,39 @@ export class EegService {
     }
   }
 
-  // Sends the mail to set the password again. APIError 400/409/502 with the admin-backend's text: it was not sent.
-  async resendPasswordMail(tenant: string, username: string): Promise<void> {
-    await fetch(`${ADMIN_API_SERVER}/eeg/passwordMail?tenant=${encodeURIComponent(tenant)}`, {
+  // The changes to an account: APIError 400/409/502 with the admin-backend's text means that nothing was changed.
+  private async changeAccount(path: string, body: object): Promise<void> {
+    await fetch(`${ADMIN_API_SERVER}/eeg/${path}`, {
       method: 'POST',
       headers: await this.withSecureHeaders({'Content-Type': 'application/json'}),
-      body: JSON.stringify({username}),
+      body: JSON.stringify(body),
     }).then(this.handleErrors)
+  }
+
+  // Sends the mail to set the password again.
+  async resendPasswordMail(tenant: string, username: string): Promise<void> {
+    await this.changeAccount(`passwordMail?tenant=${encodeURIComponent(tenant)}`, {username})
+  }
+
+  // Takes the community from the account; its other communities stay.
+  async removeAccount(tenant: string, username: string): Promise<void> {
+    await this.changeAccount(`account/remove?tenant=${encodeURIComponent(tenant)}`, {username})
+  }
+
+  async lockAccount(username: string, locked: boolean): Promise<void> {
+    await this.changeAccount("account/lock", {username, locked})
+  }
+
+  async updateAccount(username: string, user: AccountUser): Promise<void> {
+    await this.changeAccount("account/update", {username, ...user})
+  }
+
+  // Accounts of all communities by name, e-mail or username (3 characters at least)
+  async searchAccounts(text: string): Promise<AccountSearch> {
+    return await fetch(`${ADMIN_API_SERVER}/eeg/accounts/search?q=${encodeURIComponent(text)}`, {
+      method: 'GET',
+      headers: await this.withSecureHeaders({}),
+    }).then(this.handleErrors).then(res => res.json());
   }
 
   async registerPonton(ponton: PontonRegister): Promise<PontonRegisterResponse> {

@@ -20,7 +20,8 @@ const STATUS_TEXT: Record<AccountResult["status"], string> = {
 // One line per login of the registration, e.g. „a@b.at: angelegt; c@d.at: fehlgeschlagen (E-Mail-Adresse ungültig)“.
 export const accountSummary = (results: AccountResult[]): string =>
   results.length === 0 ? "" : "Logins: " + results
-    .map(a => `${a.email}: ${STATUS_TEXT[a.status] ?? a.status}${a.status === "failed" && a.message ? ` (${a.message})` : ""}`)
+    .map(a => `${a.email}: ${STATUS_TEXT[a.status] ?? a.status}${a.status === "failed" && a.message ? ` (${a.message})` : ""}` +
+      (a.mailFailed ? " (Mail nicht gesendet, bitte unter „EEG Accounts“ erneut senden)" : ""))
     .join("; ")
 
 // selects that an Excel row can leave empty because its value cannot be registered (platform#229)
@@ -101,7 +102,7 @@ const RegistrationPage: FC = () => {
     try {
       const r = await Api.eegService.registerEeg(trimEegRegisterData(data))
       const results = r?.accounts ?? []
-      const failed = results.some(a => a.status === "failed")
+      const failed = results.some(a => a.status === "failed" || a.mailFailed)
       setMessage({
         message: ["EEG wurde angelegt.", accountSummary(results)].filter(Boolean).join(" "),
         severity: failed ? "warning" : "success",
