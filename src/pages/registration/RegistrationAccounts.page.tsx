@@ -6,7 +6,7 @@ import {
 } from "@mui/material";
 import FormInputComponent from "../../components/form/FormInput.component";
 import {EMAIL_RULE} from "../../components/registration/AccountsEegProperties.component";
-import {Api} from "../../services/eeg.service";
+import {Api, APIError} from "../../services/eeg.service";
 import {AccountResult, AccountUser, AccountView, EegMember} from "../../model/eeg.model";
 
 const emptyUser: AccountUser = {firstname: "", lastname: "", email: ""}
@@ -27,7 +27,14 @@ export const accountState = (a: AccountView): string =>
   !a.enabled ? "deaktiviert" : a.passwordPending ? "Passwort noch nicht gesetzt" : "aktiv"
 
 // The mail can be sent again as long as the person has not set their password (platform#325)
-export const canResendMail = (a: AccountView): boolean => a.enabled && a.passwordPending
+const canResendMail = (a: AccountView): boolean => a.enabled && a.passwordPending && a.email !== ""
+
+// Only the admin-backend's own answer (its code in the body) says that no mail was sent; after a timeout or a lost
+// connection it may have been.
+const mailErrorText = (email: string, e: any): string =>
+  e instanceof APIError && [400, 409, 502].includes(e.code)
+    ? `Mail an ${email} nicht gesendet: ${e.message}`
+    : `Keine Bestätigung vom Server (${e?.message ?? "unbekannter Fehler"}). Die Mail an ${email} wurde evtl. trotzdem gesendet.`
 
 // Further logins of a community (platform#166), all with the same rights as the operator's. Removing a login is
 // done in Keycloak.
@@ -38,8 +45,7 @@ const RegistrationAccountsPage: FC = () => {
   const [loadError, setLoadError] = useState<string | undefined>()
   const [result, setResult] = useState<AccountResult | undefined>()
   const [pending, setPending] = useState(false)
-  // username the mail is being sent to, and the outcome of the last one
-  const [mailTo, setMailTo] = useState<string | undefined>()
+  const [mailPending, setMailPending] = useState(false)
   const [mailResult, setMailResult] = useState<{ok: boolean, text: string} | undefined>()
 
   const {control, handleSubmit, reset} = useForm<AccountUser>({defaultValues: emptyUser, mode: "all"})
@@ -97,17 +103,20 @@ const RegistrationAccountsPage: FC = () => {
   const resendMail = (account: AccountView) => {
     if (!eeg) return
     const tenant = eeg.tenant
-    setMailTo(account.username)
+    setMailPending(true)
     setMailResult(undefined)
     Api.eegService.resendPasswordMail(tenant, account.username)
-      .catch(e => e?.message || "Verbindung fehlgeschlagen")
-      .then(error => {
-        if (selected.current !== tenant) return
-        setMailResult(error
-          ? {ok: false, text: `Mail an ${account.email} nicht gesendet: ${error}`}
-          : {ok: true, text: `Mail an ${account.email} gesendet. Der Link ist 7 Tage gültig.`})
+      .then(() => {
+        if (selected.current === tenant)
+          setMailResult({ok: true, text: `Mail an ${account.email} gesendet. Der Link ist 7 Tage gültig.`})
       })
-      .finally(() => setMailTo(undefined))
+      .catch(e => {
+        if (selected.current !== tenant) return
+        setMailResult({ok: false, text: mailErrorText(account.email, e)})
+        // refused: the account changed since the list was loaded
+        if (e instanceof APIError && e.code === 409) loadAccounts(tenant)
+      })
+      .finally(() => setMailPending(false))
   }
 
   return (
@@ -147,7 +156,7 @@ const RegistrationAccountsPage: FC = () => {
                       <TableCell>{accountState(a)}</TableCell>
                       <TableCell>
                         {canResendMail(a) && (
-                          <Button size="small" onClick={() => resendMail(a)} disabled={mailTo !== undefined}
+                          <Button size="small" onClick={() => resendMail(a)} disabled={mailPending}
                                   aria-label={`Mail erneut senden an ${a.email}`}>
                             Mail erneut senden
                           </Button>
