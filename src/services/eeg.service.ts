@@ -103,6 +103,18 @@ export class EegService {
     }
   }
 
+  // Sends the mail to set the password again; undefined when it was sent, otherwise why it was not.
+  async resendPasswordMail(tenant: string, username: string): Promise<string | undefined> {
+    const res = await fetch(`${ADMIN_API_SERVER}/eeg/passwordMail?tenant=${encodeURIComponent(tenant)}`, {
+      method: 'POST',
+      headers: await this.withSecureHeaders({'Content-Type': 'application/json'}),
+      body: JSON.stringify({username}),
+    })
+    if (res.ok) return undefined
+    const body = await res.json().catch(() => undefined)
+    return body?.message || res.statusText || `HTTP ${res.status}`
+  }
+
   async registerPonton(ponton: PontonRegister): Promise<PontonRegisterResponse> {
     const res = await fetch(`${ADMIN_API_SERVER}/eeg/ponton`, {
       method: 'POST',

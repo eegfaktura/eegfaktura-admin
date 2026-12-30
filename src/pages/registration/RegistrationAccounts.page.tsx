@@ -14,7 +14,7 @@ const emptyUser: AccountUser = {firstname: "", lastname: "", email: ""}
 export const resultText = (r: AccountResult): string => {
   switch (r.status) {
     case "created":
-      return `Account für ${r.email} angelegt. Keycloak schickt eine Mail, um das Passwort zu setzen; ` +
+      return `Account für ${r.email} angelegt. Keycloak schickt eine Mail, um das Passwort zu setzen (Link 7 Tage gültig); ` +
         `solange es nicht gesetzt ist, zeigt die Liste „Passwort noch nicht gesetzt“.`
     case "linked":
       return `${r.email} hatte schon einen Account: die EEG wurde dort ergänzt.`
@@ -26,6 +26,9 @@ export const resultText = (r: AccountResult): string => {
 export const accountState = (a: AccountView): string =>
   !a.enabled ? "deaktiviert" : a.passwordPending ? "Passwort noch nicht gesetzt" : "aktiv"
 
+// The mail can be sent again as long as the person has not set their password (platform#325)
+export const canResendMail = (a: AccountView): boolean => a.enabled && a.passwordPending
+
 // Further logins of a community (platform#166), all with the same rights as the operator's. Removing a login is
 // done in Keycloak.
 const RegistrationAccountsPage: FC = () => {
@@ -35,6 +38,9 @@ const RegistrationAccountsPage: FC = () => {
   const [loadError, setLoadError] = useState<string | undefined>()
   const [result, setResult] = useState<AccountResult | undefined>()
   const [pending, setPending] = useState(false)
+  // username the mail is being sent to, and the outcome of the last one
+  const [mailTo, setMailTo] = useState<string | undefined>()
+  const [mailResult, setMailResult] = useState<{ok: boolean, text: string} | undefined>()
 
   const {control, handleSubmit, reset} = useForm<AccountUser>({defaultValues: emptyUser, mode: "all"})
   // the list is slow (all Keycloak users): only the answer to the latest request counts
@@ -63,6 +69,7 @@ const RegistrationAccountsPage: FC = () => {
   useEffect(() => {
     selected.current = eeg?.tenant
     setResult(undefined)
+    setMailResult(undefined)
     if (eeg) loadAccounts(eeg.tenant)
     else latestLoad.current++
   }, [eeg]);
@@ -85,6 +92,22 @@ const RegistrationAccountsPage: FC = () => {
         if (selected.current === tenant) setResult({email: trimmed.email, status: "failed", message: e?.message ?? ""})
       })
       .finally(() => setPending(false))
+  }
+
+  const resendMail = (account: AccountView) => {
+    if (!eeg) return
+    const tenant = eeg.tenant
+    setMailTo(account.username)
+    setMailResult(undefined)
+    Api.eegService.resendPasswordMail(tenant, account.username)
+      .catch(e => e?.message || "Verbindung fehlgeschlagen")
+      .then(error => {
+        if (selected.current !== tenant) return
+        setMailResult(error
+          ? {ok: false, text: `Mail an ${account.email} nicht gesendet: ${error}`}
+          : {ok: true, text: `Mail an ${account.email} gesendet. Der Link ist 7 Tage gültig.`})
+      })
+      .finally(() => setMailTo(undefined))
   }
 
   return (
@@ -112,6 +135,7 @@ const RegistrationAccountsPage: FC = () => {
                     <TableCell>E-Mail</TableCell>
                     <TableCell>Benutzername</TableCell>
                     <TableCell>Status</TableCell>
+                    <TableCell/>
                   </TableRow>
                 </TableHead>
                 <TableBody>
@@ -121,17 +145,26 @@ const RegistrationAccountsPage: FC = () => {
                       <TableCell>{a.email}</TableCell>
                       <TableCell>{a.username}</TableCell>
                       <TableCell>{accountState(a)}</TableCell>
+                      <TableCell>
+                        {canResendMail(a) && (
+                          <Button size="small" onClick={() => resendMail(a)} disabled={mailTo !== undefined}
+                                  aria-label={`Mail erneut senden an ${a.email}`}>
+                            Mail erneut senden
+                          </Button>
+                        )}
+                      </TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
               </Table>
             )}
+          {mailResult && <Alert severity={mailResult.ok ? "success" : "error"}>{mailResult.text}</Alert>}
 
           <Typography variant="h6" component="h2">Account hinzufügen</Typography>
           <div>
             Die Person bekommt dieselben Rechte wie die anderen Accounts der EEG und eine Mail, um ihr Passwort zu
-            setzen. Hat die E-Mail-Adresse schon einen Account, wird die EEG dort ergänzt. Entfernen eines Accounts
-            geht in Keycloak.
+            setzen. Der Link darin ist 7 Tage gültig; danach „Mail erneut senden“ verwenden. Hat die E-Mail-Adresse
+            schon einen Account, wird die EEG dort ergänzt. Entfernen eines Accounts geht in Keycloak.
           </div>
           <FormInputComponent name="firstname" label="Vorname" control={control} type="text"
                               rules={{required: "Vorname fehlt"}}/>
