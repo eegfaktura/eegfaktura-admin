@@ -42,6 +42,7 @@ describe("registration result per login", () => {
       {email: "c", status: "failed", message: "E-Mail-Adresse ungültig"},
     ])).toBe("Logins: a@test.local: angelegt; b@test.local: bestehender Account, EEG ergänzt; c: fehlgeschlagen (E-Mail-Adresse ungültig)")
     expect(accountSummary([{email: "a@test.local", status: "created", message: "", mailFailed: true}])).toMatch(/angelegt \(Mail nicht gesendet/)
+    expect(accountSummary([{email: "a@test.local", status: "linked", message: "Der Account ist gesperrt."}])).toMatch(/ergänzt \(Der Account ist gesperrt\.\)/)
     expect(accountSummary([])).toBe("")
   })
 })

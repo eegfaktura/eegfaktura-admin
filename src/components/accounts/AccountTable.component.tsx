@@ -9,12 +9,12 @@ import {accountName, accountState, canResendMail, mailErrorText} from "./account
 import {EditAccountDialog, LockAccountDialog, RemoveAccountDialog} from "./AccountDialogs.component";
 
 interface Props {
-  // undefined while loading
-  accounts?: AccountView[]
+  // undefined while loading, null when it failed (the parent says so); dialog and outcome stay either way
+  accounts?: AccountView[] | null
   // the community the list belongs to; without it (search) every community of an account can be removed
   tenant?: string
-  // load the list again
-  reload: () => void
+  // load the list again; changed: the username of an account whose name or e-mail was changed
+  reload: (changed?: string) => void
 }
 
 type Open = {account: AccountView} & ({dialog: "edit" | "lock"} | {dialog: "remove", tenant: string})
@@ -41,7 +41,7 @@ const AccountTable: FC<Props> = ({accounts, tenant, reload}) => {
     onClose: () => setOpen(undefined),
     onChanged: (text?: string) => {
       setOutcome(text ? {ok: true, text} : undefined)
-      reload()
+      reload(text && open?.dialog === "edit" ? open.account.username : undefined)
     },
   }
 
@@ -87,7 +87,7 @@ const AccountTable: FC<Props> = ({accounts, tenant, reload}) => {
 
   return (
     <>
-      {accounts === undefined ? <CircularProgress size={24}/> :
+      {accounts === undefined ? <CircularProgress size={24}/> : accounts === null ? null :
         accounts.length === 0 ? <div>Keine Accounts gefunden.</div> : (
           <Table size="small">
             <TableHead>

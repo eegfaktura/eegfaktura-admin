@@ -93,17 +93,20 @@ describe("remove the access to a community (platform#326)", () => {
     await click("Zugang zu TE100002 entfernen für bernd")
     const dialog = await screen.findByRole("dialog")
     expect(dialog).toHaveTextContent("einer weiteren EEG bleibt: TE100003")
+    await waitFor(() => expect(dialog).not.toHaveTextContent("werden geprüft"))
+    expect(dialog).not.toHaveTextContent("niemand mehr")
+    api.getAccounts.mockResolvedValue([account("clara")])
     await confirm("Zugang entfernen")
     expect(api.removeAccount).toHaveBeenCalledWith("TE100002", "bernd")
     await dialogGone()
     expect(screen.getByText("Anna bernd hat keinen Zugang zu TE100002 mehr.")).toBeInTheDocument()
-    // page, dialog, page again
-    expect(api.getAccounts).toHaveBeenCalledTimes(3)
-    expect(dialog).not.toHaveTextContent("niemand mehr")
+    await waitFor(() => expect(screen.queryByRole("cell", {name: "bernd"})).not.toBeInTheDocument())
   })
 
-  it("warns when nobody else can log in, also when the other account is locked", async () => {
-    service([account("bernd"), account("clara", {enabled: false})])
+  it.each([
+    ["locked", {enabled: false}], ["without a password", {passwordPending: true}], ["a support account", {protected: true}],
+  ])("warns when the only other account is %s", async (_, other) => {
+    service([account("bernd"), account("clara", other)])
     await openEeg()
     await click("Zugang zu TE100002 entfernen für bernd")
     expect(await screen.findByText("Danach hat niemand mehr Zugang zu dieser EEG.")).toBeInTheDocument()
@@ -151,6 +154,15 @@ describe("lock and change an account (platform#326)", () => {
     expect(await screen.findByText(/bisherige Link .* gilt nicht mehr/)).toBeInTheDocument()
   })
 
+  it("sends no e-mail that was not changed: the one shown may be out of date", async () => {
+    const api = service([account("bernd")])
+    await openEeg()
+    await click("bernd ändern")
+    await userEvent.type(within(await screen.findByRole("dialog")).getByLabelText("Nachname"), "s")
+    await confirm("Speichern")
+    await waitFor(() => expect(api.updateAccount).toHaveBeenCalledWith("bernd", {firstname: "Anna", lastname: "bernds"}))
+  })
+
   it("does not send invalid input", async () => {
     const api = service([account("bernd")])
     await openEeg()
@@ -178,6 +190,57 @@ describe("search over all communities (platform#326)", () => {
     await confirm("Zugang entfernen")
     expect(api.removeAccount).toHaveBeenCalledWith("TE100003", "bernd")
     await waitFor(() => expect(api.searchAccounts).toHaveBeenCalledTimes(2))
+  })
+
+  it("keeps the outcome when loading the result again fails", async () => {
+    const api = service([account("bernd")])
+    await search("bernd")
+    await click("bernd sperren")
+    api.searchAccounts.mockRejectedValue(new APIError(502, 502, "Die Suche ist fehlgeschlagen."))
+    await confirm("Sperren")
+    expect(await screen.findByText(/Die Suche ist fehlgeschlagen/)).toBeInTheDocument()
+    expect(screen.getByText("Account von Anna bernd gesperrt.")).toBeInTheDocument()
+  })
+
+  it("keeps a failed change open when loading the result again fails too", async () => {
+    const api = service([account("bernd")], {lockAccount: async () => { throw new APIError(502, 502, "nicht bestätigt") }})
+    await search("bernd")
+    await click("bernd sperren")
+    api.searchAccounts.mockRejectedValue(new APIError(502, 502, "Die Suche ist fehlgeschlagen."))
+    await confirm("Sperren")
+    expect(await screen.findByText(/Die Suche ist fehlgeschlagen/)).toBeInTheDocument()
+    expect(within(screen.getByRole("dialog", {hidden: true})).getByText("nicht bestätigt")).toBeInTheDocument()
+  })
+
+  it("finds an account by its username after a change", async () => {
+    const api = service([account("bernd", {passwordPending: true})])
+    await search("falsch@test")
+    await click("bernd ändern")
+    const email = within(await screen.findByRole("dialog")).getByLabelText("E-Mail")
+    await userEvent.clear(email)
+    await userEvent.type(email, "neu@test.local")
+    await confirm("Speichern")
+    await waitFor(() => expect(api.searchAccounts).toHaveBeenLastCalledWith("bernd"))
+    expect(await screen.findByText(/bitte „Mail erneut senden“ verwenden/)).toBeInTheDocument()
+    expect(await screen.findByRole("button", {name: /Mail erneut senden/})).toBeInTheDocument()
+  })
+
+  it("does not replace a newer search when an older mail is refused", async () => {
+    let refuse = (_: Error) => {}
+    const api = service([account("anna", {passwordPending: true})], {
+      resendPasswordMail: () => new Promise<void>((_, reject) => { refuse = reject }),
+    })
+    await search("anna")
+    await click(/Mail erneut senden/)
+    const field = screen.getByLabelText("Name, E-Mail oder Benutzername")
+    await userEvent.clear(field)
+    await userEvent.type(field, "bernd")
+    await click("Suchen")
+    await waitFor(() => expect(api.searchAccounts).toHaveBeenLastCalledWith("bernd"))
+    refuse(new APIError(409, 409, "Das Passwort ist schon gesetzt."))
+    await new Promise(r => setTimeout(r))
+    expect(api.searchAccounts).toHaveBeenLastCalledWith("bernd")
+    expect(api.searchAccounts).toHaveBeenCalledTimes(2)
   })
 
   it("needs 3 characters", async () => {
@@ -217,6 +280,15 @@ describe("the account calls of the service", () => {
     expect(url.endsWith(path)).toBe(true)
     expect(init.method).toBe("POST")
     expect(JSON.parse(init.body as string)).toEqual(body)
+  })
+
+  it("searchAccounts sends the text in the body, not in the URL", async () => {
+    const fetchMock = vi.fn(async () => new Response('{"accounts":[],"more":false}'))
+    vi.stubGlobal("fetch", fetchMock)
+    await expect(api.searchAccounts("anna@test")).resolves.toEqual({accounts: [], more: false})
+    const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit]
+    expect(url).toMatch(/\/eeg\/accounts\/search$/)
+    expect(init.body).toBe('{"text":"anna@test"}')
   })
 
   it("fails with the code and text of a refusal", async () => {

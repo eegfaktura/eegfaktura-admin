@@ -12,6 +12,7 @@ export const resultText = (r: AccountResult): string => {
           `solange es nicht gesetzt ist, zeigt die Liste „Passwort noch nicht gesetzt“.`
     case "linked":
       return `${r.email} hatte schon einen Account: die EEG wurde dort ergänzt.` +
+        (r.message ? ` ${r.message}` : "") +
         (r.mailFailed ? " Die Mail zum Setzen des Passworts konnte nicht gesendet werden. Bitte später „Mail erneut senden“ verwenden." : "")
     default:
       return `Account für ${r.email} konnte nicht angelegt werden${r.message ? `: ${r.message}` : "."}`
@@ -26,8 +27,8 @@ export const accountState = (a: AccountView): string =>
 export const canResendMail = (a: AccountView): boolean =>
   a.enabled && a.passwordPending && a.email !== "" && a.tenants.length > 0
 
-// Only the admin-backend's own answer (its code in the body) says that nothing was done; after a timeout or a lost
-// connection it may have been.
+// An answer of the admin-backend itself (its code in the body); after a timeout or a lost connection nobody knows
+// whether it was done.
 const refused = (e: any): boolean => e instanceof APIError && [400, 409, 502].includes(e.code)
 
 export const mailErrorText = (email: string, e: any): string =>
@@ -36,6 +37,7 @@ export const mailErrorText = (email: string, e: any): string =>
     : `Keine Bestätigung vom Server (${e?.message ?? "unbekannter Fehler"}). Die Mail an ${email} wurde evtl. trotzdem gesendet.`
 
 export const changeErrorText = (e: any): string =>
+  // 502: Keycloak did not confirm it, the text of the admin-backend says so
   refused(e)
-    ? `Nicht geändert: ${e.message}`
+    ? (e.code === 502 ? e.message : `Nicht geändert: ${e.message}`)
     : `Keine Bestätigung vom Server (${e?.message ?? "unbekannter Fehler"}). Die Änderung wurde evtl. trotzdem gemacht.`

@@ -14,7 +14,7 @@ const emptyUser: AccountUser = {firstname: "", lastname: "", email: ""}
 const EegAccounts: FC = () => {
   const [eegs, setEegs] = useState<EegMember[]>([])
   const [eeg, setEeg] = useState<EegMember | null>(null)
-  const [accounts, setAccounts] = useState<AccountView[] | undefined>()
+  const [accounts, setAccounts] = useState<AccountView[] | null | undefined>()
   const [loadError, setLoadError] = useState<string | undefined>()
   const [result, setResult] = useState<AccountResult | undefined>()
   const [pending, setPending] = useState(false)
@@ -40,7 +40,7 @@ const EegAccounts: FC = () => {
       .then(list => { if (latestLoad.current === load) setAccounts(list) })
       .catch(() => {
         if (latestLoad.current !== load) return
-        setAccounts([])
+        setAccounts(null)
         setLoadError("Accounts konnten nicht geladen werden")
       })
   }

@@ -8,7 +8,7 @@
   EEGs by name, e-mail or username. Support accounts are shown but cannot be changed.
 - When an account is created but the mail to set the password could not be sent, the page and the registration of an EEG
   say so.
-- Deploy admin-backend first: the page needs its new routes and the fields `tenants` and `protected` of `/eeg/accounts`.
+- Deploy admin-backend first: the page needs its new routes and the fields `tenants` and `protected` of `/eeg/accounts`. For a rollback the other way round: eegfaktura-admin first.
 
 ### Changed
 - "EEG Accounts" shows a locked account as "gesperrt" (before: "deaktiviert") and how many EEGs an account has.

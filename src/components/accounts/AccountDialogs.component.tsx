@@ -6,7 +6,7 @@ import {Api} from "../../services/eeg.service";
 import FormInputComponent from "../form/FormInput.component";
 import {EMAIL_RULE} from "../registration/AccountsEegProperties.component";
 import AccountDialog, {AccountDialogProps} from "./AccountDialog.component";
-import {accountName} from "./accountText";
+import {accountName, canResendMail} from "./accountText";
 
 type Props = AccountDialogProps & {account: AccountView}
 
@@ -18,12 +18,12 @@ const AllEegs: FC<{account: AccountView}> = ({account}) => account.tenants.lengt
 ) : null
 
 export const RemoveAccountDialog: FC<Props & {tenant: string}> = ({account, tenant, ...dialog}) => {
-  // Is it the last account that can log in? Read when the dialog opens, for the search there is no list.
+  // Is it the last account of the EEG that can log in (support accounts do not count)? Read when the dialog opens, for the search there is no list.
   const [last, setLast] = useState<boolean | "unknown" | undefined>()
   useEffect(() => {
     let open = true
     Api.eegService.getAccounts(tenant)
-      .then(list => { if (open) setLast(!list.some(a => a.enabled && a.username !== account.username)) })
+      .then(list => { if (open) setLast(!list.some(a => a.enabled && !a.passwordPending && !a.protected && a.username !== account.username)) })
       .catch(() => { if (open) setLast("unknown") })
     return () => { open = false }
   }, [tenant, account.username])
@@ -81,12 +81,16 @@ export const EditAccountDialog: FC<Props> = ({account, ...dialog}) => {
   const save = async () => {
     let text: string | undefined
     await handleSubmit(async ({edit: values}) => {
-      const user = {firstname: values.firstname.trim(), lastname: values.lastname.trim(), email: values.email.trim()}
-      await Api.eegService.updateAccount(account.username, user)
+      const user = {firstname: values.firstname.trim(), lastname: values.lastname.trim()}
+      const email = values.email.trim()
+      const newEmail = email.toLowerCase() !== account.email.toLowerCase()
+      // only a changed address is sent: the one shown may be out of date
+      await Api.eegService.updateAccount(account.username, newEmail ? {...user, email} : user)
       text = `Account von ${`${user.firstname} ${user.lastname}`} geändert.`
       // Keycloak refuses the old link after a change of the address
-      if (user.email.toLowerCase() !== account.email.toLowerCase() && account.passwordPending)
-        text += " Der bisherige Link zum Setzen des Passworts gilt nicht mehr: bitte „Mail erneut senden“ verwenden."
+      if (newEmail && account.passwordPending)
+        text += " Der bisherige Link zum Setzen des Passworts gilt nicht mehr" +
+          (canResendMail({...account, email}) ? ": bitte „Mail erneut senden“ verwenden." : ".")
     })()
     return text
   }

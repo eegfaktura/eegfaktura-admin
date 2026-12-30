@@ -55,7 +55,8 @@ export interface AccountUser {
   email: string
 }
 
-// created, linked (an existing account got the community) or failed (message says why); mailFailed: the account is
+// created, linked (an existing account got the community) or failed (message says why, or that a linked account is locked);
+// mailFailed: the account is
 // there, but the mail to set the password could not be sent
 export interface AccountResult {
   email: string

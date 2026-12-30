@@ -9,30 +9,46 @@ const MIN_LENGTH = 3
 // Accounts of all communities, also those without one.
 const AccountSearch: FC = () => {
   const [text, setText] = useState("")
-  // the text of the shown result; undefined: nothing searched yet
-  const [searched, setSearched] = useState<string | undefined>()
-  const [found, setFound] = useState<Found | undefined>()
+  // undefined while searching, null when it failed
+  const [found, setFound] = useState<Found | null | undefined>()
   const [error, setError] = useState<string | undefined>()
-  // only the answer to the latest search counts
+  // the search the operator started last; 0: none yet. Dialog and outcome belong to it and stay when it is repeated.
+  const [started, setStarted] = useState({id: 0, text: ""})
+  // only the answer to the latest request counts
   const latest = useRef(0)
 
-  const search = (q: string) => {
+  const load = (q: string) => {
     const current = ++latest.current
-    setSearched(q)
     setFound(undefined)
     setError(undefined)
     Api.eegService.searchAccounts(q)
       .then(r => { if (latest.current === current) setFound(r) })
       .catch(e => {
         if (latest.current !== current) return
-        setFound({accounts: [], more: false})
+        setFound(null)
         setError(`Suche fehlgeschlagen: ${e?.message ?? "unbekannter Fehler"}`)
       })
   }
 
+  const startedId = useRef(0)
   const submit = (event: FormEvent) => {
     event.preventDefault()
-    if (text.trim().length >= MIN_LENGTH) search(text.trim())
+    const q = text.trim()
+    if (q.length < MIN_LENGTH) return
+    setStarted({id: ++startedId.current, text: q})
+    load(q)
+  }
+
+  const reload = (id: number, changed?: string) => {
+    // a change that ends after another search was started
+    if (startedId.current !== id) return
+    // the old name or e-mail would no longer find a changed account
+    const q = changed ?? started.text
+    if (changed) {
+      setText(changed)
+      setStarted({id, text: changed})
+    }
+    load(q)
   }
 
   return (
@@ -46,7 +62,9 @@ const AccountSearch: FC = () => {
       {found?.more && (
         <Alert severity="info">Es gibt mehr als {found.accounts.length} Treffer. Bitte genauer suchen.</Alert>
       )}
-      {searched !== undefined && !error && <AccountTable key={searched} accounts={found?.accounts} reload={() => search(searched)}/>}
+      {started.id > 0 && (
+        <AccountTable key={started.id} accounts={found && found.accounts} reload={changed => reload(started.id, changed)}/>
+      )}
     </>
   )
 }
