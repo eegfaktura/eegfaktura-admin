@@ -14,7 +14,7 @@ const emptyUser: AccountUser = {firstname: "", lastname: "", email: ""}
 export const resultText = (r: AccountResult): string => {
   switch (r.status) {
     case "created":
-      return `Account für ${r.email} angelegt. Keycloak schickt eine Mail, um das Passwort zu setzen (Link 7 Tage gültig); ` +
+      return `Account für ${r.email} angelegt. Keycloak schickt eine Mail, um das Passwort zu setzen (Link 3 Tage gültig); ` +
         `solange es nicht gesetzt ist, zeigt die Liste „Passwort noch nicht gesetzt“.`
     case "linked":
       return `${r.email} hatte schon einen Account: die EEG wurde dort ergänzt.`
@@ -108,7 +108,7 @@ const RegistrationAccountsPage: FC = () => {
     Api.eegService.resendPasswordMail(tenant, account.username)
       .then(() => {
         if (selected.current === tenant)
-          setMailResult({ok: true, text: `Mail an ${account.email} gesendet. Der Link ist 7 Tage gültig.`})
+          setMailResult({ok: true, text: `Mail an ${account.email} gesendet. Der Link ist 3 Tage gültig.`})
       })
       .catch(e => {
         if (selected.current !== tenant) return
@@ -172,7 +172,7 @@ const RegistrationAccountsPage: FC = () => {
           <Typography variant="h6" component="h2">Account hinzufügen</Typography>
           <div>
             Die Person bekommt dieselben Rechte wie die anderen Accounts der EEG und eine Mail, um ihr Passwort zu
-            setzen. Der Link darin ist 7 Tage gültig; danach „Mail erneut senden“ verwenden. Hat die E-Mail-Adresse
+            setzen. Der Link darin ist 3 Tage gültig; danach „Mail erneut senden“ verwenden. Hat die E-Mail-Adresse
             schon einen Account, wird die EEG dort ergänzt. Entfernen eines Accounts geht in Keycloak.
           </div>
           <FormInputComponent name="firstname" label="Vorname" control={control} type="text"
