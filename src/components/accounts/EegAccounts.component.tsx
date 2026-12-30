@@ -107,7 +107,7 @@ const EegAccounts: FC = () => {
             </Button>
           </Box>
           {result && (
-            <Alert severity={result.status === "failed" ? "error" : result.mailFailed ? "warning" : "success"}>
+            <Alert severity={result.status === "failed" ? "error" : result.mailFailed || result.message ? "warning" : "success"}>
               {resultText(result)}
             </Alert>
           )}

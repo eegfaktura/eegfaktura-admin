@@ -1,4 +1,4 @@
-import React, {FC, useEffect, useState} from "react";
+import React, {FC, useEffect, useRef, useState} from "react";
 import {useForm} from "react-hook-form";
 import {Alert} from "@mui/material";
 import {AccountUser, AccountView} from "../../model/eeg.model";
@@ -78,6 +78,9 @@ export const EditAccountDialog: FC<Props> = ({account, ...dialog}) => {
     defaultValues: {edit: {firstname: account.firstname, lastname: account.lastname, email: account.email}}, mode: "all",
   })
 
+  // an unconfirmed attempt may have changed the address: from then on it is always sent
+  const emailTried = useRef(false)
+
   const save = async () => {
     let text: string | undefined
     await handleSubmit(async ({edit: values}) => {
@@ -85,7 +88,8 @@ export const EditAccountDialog: FC<Props> = ({account, ...dialog}) => {
       const email = values.email.trim()
       const newEmail = email.toLowerCase() !== account.email.toLowerCase()
       // only a changed address is sent: the one shown may be out of date
-      await Api.eegService.updateAccount(account.username, newEmail ? {...user, email} : user)
+      emailTried.current ||= newEmail
+      await Api.eegService.updateAccount(account.username, emailTried.current ? {...user, email} : user)
       text = `Account von ${`${user.firstname} ${user.lastname}`} geändert.`
       // Keycloak refuses the old link after a change of the address
       if (newEmail && account.passwordPending)

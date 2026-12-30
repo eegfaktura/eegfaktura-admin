@@ -163,6 +163,24 @@ describe("lock and change an account (platform#326)", () => {
     await waitFor(() => expect(api.updateAccount).toHaveBeenCalledWith("bernd", {firstname: "Anna", lastname: "bernds"}))
   })
 
+  it("sends the old address again after an unconfirmed attempt with another one", async () => {
+    const api = service([account("bernd")])
+    await openEeg()
+    await click("bernd ändern")
+    const email = within(await screen.findByRole("dialog")).getByLabelText("E-Mail")
+    const save = async (address: string) => {
+      await userEvent.clear(email)
+      await userEvent.type(email, address)
+      await confirm("Speichern")
+    }
+    api.updateAccount.mockRejectedValueOnce(new APIError(502, 502, "nicht bestätigt"))
+    await save("neu@test.local")
+    await screen.findByText("nicht bestätigt")
+    await save("bernd@test.local")
+    await waitFor(() => expect(api.updateAccount).toHaveBeenLastCalledWith("bernd",
+      {firstname: "Anna", lastname: "bernd", email: "bernd@test.local"}))
+  })
+
   it("does not send invalid input", async () => {
     const api = service([account("bernd")])
     await openEeg()
@@ -241,6 +259,22 @@ describe("search over all communities (platform#326)", () => {
     await new Promise(r => setTimeout(r))
     expect(api.searchAccounts).toHaveBeenLastCalledWith("bernd")
     expect(api.searchAccounts).toHaveBeenCalledTimes(2)
+  })
+
+  it("loads the current search when an older mail is refused after a change", async () => {
+    let refuse = (_: Error) => {}
+    const api = service([account("anna", {passwordPending: true}), account("bernd")], {
+      resendPasswordMail: () => new Promise<void>((_, reject) => { refuse = reject }),
+    })
+    await search("test")
+    await click(/Mail erneut senden/)
+    await click("bernd ändern")
+    await userEvent.type(within(await screen.findByRole("dialog")).getByLabelText("Nachname"), "s")
+    await confirm("Speichern")
+    await waitFor(() => expect(api.searchAccounts).toHaveBeenCalledTimes(2))
+    refuse(new APIError(409, 409, "Das Passwort ist schon gesetzt."))
+    await waitFor(() => expect(api.searchAccounts).toHaveBeenCalledTimes(3))
+    expect(api.searchAccounts).toHaveBeenLastCalledWith("bernd")
   })
 
   it("needs 3 characters", async () => {

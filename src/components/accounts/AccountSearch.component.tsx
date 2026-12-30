@@ -13,7 +13,9 @@ const AccountSearch: FC = () => {
   const [found, setFound] = useState<Found | null | undefined>()
   const [error, setError] = useState<string | undefined>()
   // the search the operator started last; 0: none yet. Dialog and outcome belong to it and stay when it is repeated.
-  const [started, setStarted] = useState({id: 0, text: ""})
+  const [startedId, setStartedId] = useState(0)
+  // refs: a call that ends late still sees the search of now
+  const started = useRef({id: 0, text: ""})
   // only the answer to the latest request counts
   const latest = useRef(0)
 
@@ -30,25 +32,24 @@ const AccountSearch: FC = () => {
       })
   }
 
-  const startedId = useRef(0)
   const submit = (event: FormEvent) => {
     event.preventDefault()
     const q = text.trim()
     if (q.length < MIN_LENGTH) return
-    setStarted({id: ++startedId.current, text: q})
+    started.current = {id: started.current.id + 1, text: q}
+    setStartedId(started.current.id)
     load(q)
   }
 
   const reload = (id: number, changed?: string) => {
     // a change that ends after another search was started
-    if (startedId.current !== id) return
+    if (started.current.id !== id) return
     // the old name or e-mail would no longer find a changed account
-    const q = changed ?? started.text
     if (changed) {
+      started.current.text = changed
       setText(changed)
-      setStarted({id, text: changed})
     }
-    load(q)
+    load(started.current.text)
   }
 
   return (
@@ -62,8 +63,8 @@ const AccountSearch: FC = () => {
       {found?.more && (
         <Alert severity="info">Es gibt mehr als {found.accounts.length} Treffer. Bitte genauer suchen.</Alert>
       )}
-      {started.id > 0 && (
-        <AccountTable key={started.id} accounts={found && found.accounts} reload={changed => reload(started.id, changed)}/>
+      {startedId > 0 && (
+        <AccountTable key={startedId} accounts={found && found.accounts} reload={changed => reload(startedId, changed)}/>
       )}
     </>
   )
