@@ -1,5 +1,6 @@
 import {
   AccountResult,
+  AccountSearch,
   AccountUser,
   AccountView,
   EegMember,
@@ -101,6 +102,39 @@ export class EegService {
     } catch (e) {
       return fallback
     }
+  }
+
+  // Calls for existing accounts: APIError 400/409 with the admin-backend's text means that nothing was changed.
+  private async postAccount(path: string, body: object): Promise<Response> {
+    return await fetch(`${ADMIN_API_SERVER}/eeg/${path}`, {
+      method: 'POST',
+      headers: await this.withSecureHeaders({'Content-Type': 'application/json'}),
+      body: JSON.stringify(body),
+    }).then(this.handleErrors)
+  }
+
+  // Sends the mail to set the password again.
+  async resendPasswordMail(tenant: string, username: string): Promise<void> {
+    await this.postAccount(`passwordMail?tenant=${encodeURIComponent(tenant)}`, {username})
+  }
+
+  // Takes the community from the account; its other communities stay.
+  async removeAccount(tenant: string, username: string): Promise<void> {
+    await this.postAccount(`account/remove?tenant=${encodeURIComponent(tenant)}`, {username})
+  }
+
+  async lockAccount(username: string, locked: boolean): Promise<void> {
+    await this.postAccount("account/lock", {username, locked})
+  }
+
+  // Without an e-mail the address stays as it is now, also when it changed since the list was loaded.
+  async updateAccount(username: string, user: Omit<AccountUser, "email"> & {email?: string}): Promise<void> {
+    await this.postAccount("account/update", {username, ...user})
+  }
+
+  // Accounts of all communities by name, e-mail or username (3 characters at least)
+  async searchAccounts(text: string): Promise<AccountSearch> {
+    return (await this.postAccount("accounts/search", {text})).json()
   }
 
   async registerPonton(ponton: PontonRegister): Promise<PontonRegisterResponse> {

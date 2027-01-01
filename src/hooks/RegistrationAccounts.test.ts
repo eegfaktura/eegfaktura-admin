@@ -1,6 +1,6 @@
 import {excelAccounts} from "./RegistrationContext";
 import {accountSummary} from "../pages/registration/Registration.page";
-import {accountState, resultText} from "../pages/registration/RegistrationAccounts.page";
+import {accountState, resultText} from "../components/accounts/accountText";
 
 const row = (cells: Record<string, string>) => ({
   "Vorname": "Kontakt", "Nachname": "Person", "EMail": "kontakt@test.local", ...cells,
@@ -41,6 +41,8 @@ describe("registration result per login", () => {
       {email: "b@test.local", status: "linked", message: ""},
       {email: "c", status: "failed", message: "E-Mail-Adresse ungültig"},
     ])).toBe("Logins: a@test.local: angelegt; b@test.local: bestehender Account, EEG ergänzt; c: fehlgeschlagen (E-Mail-Adresse ungültig)")
+    expect(accountSummary([{email: "a@test.local", status: "created", message: "", mailFailed: true}])).toMatch(/angelegt \(Mail nicht gesendet/)
+    expect(accountSummary([{email: "a@test.local", status: "linked", message: "Der Account ist gesperrt."}])).toMatch(/ergänzt \(Der Account ist gesperrt\.\)/)
     expect(accountSummary([])).toBe("")
   })
 })
@@ -48,13 +50,14 @@ describe("registration result per login", () => {
 describe("accounts page texts", () => {
   it("explains the result", () => {
     expect(resultText({email: "a@test.local", status: "linked", message: ""})).toMatch(/schon einen Account/)
+    expect(resultText({email: "a@test.local", status: "created", message: "", mailFailed: true})).toMatch(/konnte nicht gesendet werden/)
     expect(resultText({email: "a@test.local", status: "failed", message: "keycloak down"})).toMatch(/: keycloak down$/)
   })
 
   it("shows the account state", () => {
-    const a = {username: "u", firstname: "A", lastname: "B", email: "a@test.local", enabled: true, passwordPending: false}
+    const a = {username: "u", firstname: "A", lastname: "B", email: "a@test.local", enabled: true, passwordPending: false, tenants: ["RC100001"], protected: false}
     expect(accountState(a)).toBe("aktiv")
     expect(accountState({...a, passwordPending: true})).toBe("Passwort noch nicht gesetzt")
-    expect(accountState({...a, enabled: false, passwordPending: true})).toBe("deaktiviert")
+    expect(accountState({...a, enabled: false, passwordPending: true})).toBe("gesperrt")
   })
 })

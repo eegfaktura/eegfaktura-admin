@@ -55,11 +55,14 @@ export interface AccountUser {
   email: string
 }
 
-// created, linked (an existing account got the community) or failed (message says why)
+// created, linked (an existing account got the community) or failed (message says why, or that a linked account is locked);
+// mailFailed: the account is
+// there, but the mail to set the password could not be sent
 export interface AccountResult {
   email: string
   status: "created" | "linked" | "failed"
   message: string
+  mailFailed?: boolean
 }
 
 export interface AccountView {
@@ -69,6 +72,16 @@ export interface AccountView {
   email: string
   enabled: boolean
   passwordPending: boolean
+  // all communities of the account
+  tenants: string[]
+  // a support or technical account: admin-backend refuses changes
+  protected: boolean
+}
+
+// more: there are further accounts, the search has to be more precise
+export interface AccountSearch {
+  accounts: AccountView[]
+  more: boolean
 }
 
 // accounts: exactly these get a login; empty or missing: a login for the contact (user), as before
